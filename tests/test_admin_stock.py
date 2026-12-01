@@ -6,6 +6,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,urllib.request
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P=F=0
 def ok(c,m):
@@ -47,7 +48,7 @@ def users(port):
             out.append(d)
     return out
 def name(pg,n):
-    pg.fill('#fName',n);pg.click('#fName2')
+    fill_join(pg,n)
     pg.wait_for_function("!document.querySelector('.card') || !!document.querySelector('#fPin,#fCheck,#fOther')",timeout=15000)
     pg.wait_for_timeout(300)
 def setpin(pg,pin):
@@ -147,7 +148,12 @@ try:
     pg.click('#view .navBack');pg.wait_for_timeout(200)
     if pg.locator('#navAsk').count():pg.click('#navYes');pg.wait_for_timeout(200)
     pg.click('#wjAddSteel');pg.wait_for_timeout(200)
-    pick_buy(pg,'Square tubing',0);fill_buy(pg,0,qty=10)
+    # form draft may already restore Square tubing (name locked when it is in stock)
+    name0=pg.locator('.wjBuy[data-r="0"] .wjBuyName')
+    if name0.count() and name0.input_value()=='Square tubing' and not name0.is_enabled():
+        fill_buy(pg,0,qty=10)
+    else:
+        pick_buy(pg,'Square tubing',0);fill_buy(pg,0,qty=10)
     pg.click('#wjSaveM');pg.wait_for_timeout(400)
     ok(pg.locator('#wjJob').count()==1,'job can use exactly 10 Square tubing')
     ok(pg.evaluate("TMC.wBal('steel','Square tubing').qty")==0,'on-hand dropped to 0 after using 10')
@@ -165,7 +171,7 @@ try:
     ok('Square tubing' in w.inner_text('#wjOnHand') and 'Angle iron' in w.inner_text('#wjOnHand'),'reinstall shows both stock rows')
     # Staff: no Add stock / Set count
     z=ctx();g=z.new_page();g.goto(SHOP);g.wait_for_selector('#fName')
-    name(g,'Pieter');ok('approval' in (g.inner_text('.card') or '').lower(),'staff waits for approval')
+    name(g,'Pieter Staff');ok('approval' in (g.inner_text('.card') or '').lower(),'staff waits for approval')
     synced(pg);pg.click('nav [data-tab=users]');pg.wait_for_timeout(400)
     pg.locator('.ulr',has_text='Pieter').locator('[data-ua=approve]').click();pg.wait_for_timeout(800)
     g.click('#fCheck');g.wait_for_selector('#fPin2',timeout=8000);setpin(g,'1357');synced(g)
@@ -189,7 +195,7 @@ try:
     ok('Square tubing' in shop_dump and 'OTHER APP TUBING' not in shop_dump,'workshop Sheet has workshop stock only')
     ok('OTHER APP TUBING' in oth_dump and 'Square tubing' not in oth_dump,'other Sheet does not receive workshop stock')
     sw=open(os.path.join(TMP,'shop','sw.js'),encoding='utf-8').read()
-    ok('APP="tmcworkshop"' in sw and '-v1.7.1' in sw,'cache name is tmcworkshop-v1.7.1')
+    ok('APP="tmcworkshop"' in sw and '-v1.8.0' in sw,'cache name is tmcworkshop-v1.8.0')
     ok('tmcother-v' in open(os.path.join(TMP,'other','sw.js'),encoding='utf-8').read(),'other app cache name differs')
     ok(not errs,'no page errors %s'%errs[:3])
     b.close()

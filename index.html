@@ -25,7 +25,7 @@
   "NAME": "TMC Workshop",
   "SHORT": "TMC Workshop",
   "VER": 6,
-  "VERSION": "1.7.1",
+  "VERSION": "1.8.0",
  "BASE_VERSION": "1.0.0",
   "COLOR": "#b45309",
   "COLOR_DARK": "#7c2d12",
@@ -130,15 +130,16 @@ nav.tabs .tlab{display:block;width:100%;font-size:12px;line-height:1.2;text-alig
 .bar{max-width:100%;overflow-wrap:break-word;word-break:normal}
 nav.tabs .tlab{word-break:normal;overflow-wrap:normal;hyphens:none;-webkit-hyphens:none}
 .ncW{background:#fee2e2;border:1px solid #dc2626;color:#7f1d1d}
-.qr{width:240px;height:240px;max-width:80vw;max-height:80vw;background:#fff}
+.qr{width:240px;height:240px;max-width:80vw;max-height:80vw;background:#fff}.qrCv{display:block;width:min(280px,86vw);height:auto;aspect-ratio:1;margin:10px auto;background:#fff;padding:10px;border-radius:12px;direction:ltr}#shareQrCv,#shareQrUrl{direction:ltr;unicode-bidi:isolate}
 
-/*TMC-SIGNIN v1 — shared sign-in block. Copy as-is. Only --tmcS-c/--tmcS-cd (colour), the logo and the app name may differ.*/
+/*TMC-SIGNIN v2 (VER 17: Name + Surname) — shared sign-in block. Copy as-is. Only --tmcS-c/--tmcS-cd (colour), the logo and the app name may differ.*/
 .tmcS{position:fixed!important;inset:0!important;z-index:9000!important;overflow:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;margin:0!important;min-height:0!important;background:linear-gradient(var(--tmcS-c,#0f766e),var(--tmcS-cd,#115e59))!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;box-sizing:border-box!important}
 .tmcS *{box-sizing:border-box!important;font-family:inherit!important;letter-spacing:normal!important}
 .tmcS .signin{position:relative!important;width:100%!important;max-width:380px!important;margin:0!important;padding:0!important}
 .tmcS .signin>.card{display:block!important;background:#fff!important;border-radius:14px!important;padding:16px!important;margin:0!important;width:100%!important;max-width:none!important;box-shadow:0 1px 3px #0002!important;text-align:center!important;border:0!important}
 .tmcS .tmcS-logo{display:block!important;width:84px!important;height:84px!important;margin:0 auto!important;border-radius:14px!important;padding:0!important}
 .tmcS .tmcS-t{display:block!important;margin:10px 0 12px!important;padding:0!important;font-size:22px!important;line-height:28px!important;height:28px!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#0f172a!important}
+.tmcS .tmcS-lab{display:block!important;width:100%!important;margin:0 0 4px!important;padding:0!important;height:auto!important;min-height:0!important;max-height:none!important;font-size:15px!important;line-height:20px!important;font-weight:700!important;color:#334155!important;text-align:start!important;border:0!important;background:transparent!important;box-shadow:none!important}
 .tmcS .tmcS-lang,.tmcS .tmcS-name{display:block!important;width:100%!important;height:58px!important;min-height:58px!important;max-height:58px!important;margin:0 0 12px!important;padding:0 14px!important;font-size:18px!important;line-height:normal!important;border:1px solid #cbd5e1!important;border-radius:12px!important;color:#0f172a!important;box-shadow:none!important;outline-offset:0}
 .tmcS .tmcS-lang{background:#eef2f6!important;text-align:center!important;text-align-last:center!important}
 .tmcS .tmcS-name{background:#fff!important;text-align:start!important}
@@ -149,6 +150,7 @@ nav.tabs .tlab{word-break:normal;overflow-wrap:normal;hyphens:none;-webkit-hyphe
 .tmcS .ncBox>*,.tmcS .ncBox>div>*{display:block!important;margin:0!important;padding:0!important;font-size:15px!important;line-height:20px!important;flex:none!important;width:auto!important}
 .tmcS .ncBox b{font-size:17px!important;line-height:22px!important;font-weight:700!important;margin:0 0 4px!important}
 .tmcS .ncBox button{width:100%!important;height:58px!important;min-height:58px!important;margin:12px 0 0!important;padding:0 14px!important;font-size:18px!important;line-height:normal!important;font-weight:700!important;border:0!important;border-radius:12px!important;background:#dc2626!important;color:#fff!important}
+/*END TMC-SIGNIN*/
 /*END TMC-SIGNIN*/
 .navBack{display:block!important;width:100%!important;min-height:58px!important;margin:6px 0 12px!important;padding:10px!important;font-size:18px!important;font-weight:700!important;text-align:center!important;background:#e5e7eb!important;color:#1f2937!important;border:0!important;border-radius:10px!important;box-shadow:none!important}@media print{.navBack{display:none!important}}.navAsk .card h2{font-size:24px}.navAsk .card button{min-height:60px;font-size:22px}
 html{scroll-padding-bottom:96px}
@@ -198,15 +200,18 @@ html{scroll-padding-bottom:96px}
 .wjBuy{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:8px 0;background:#fff;overflow:visible}
 .wjBuy label{margin:6px 0 2px;font-size:13px;font-weight:700;color:#475569}
 .wjBuy .pick input{margin:0}
-.wjBuyDims,.wjBuyQtyRow{display:flex;gap:8px;align-items:flex-end;margin:4px 0}
-.wjBuyDims>div,.wjBuyQtyRow>div{flex:1;min-width:0}
+.wjBuyDims,.wjBuyQtyRow{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin:4px 0}
+.wjBuyDims>div,.wjBuyQtyRow>div{width:100%;flex:none;min-width:0}
+.wjBuyHead{display:flex;justify-content:flex-end;gap:8px;margin:0 0 6px}
+.wjBuyHead .wjEdRow,.wjBuyHead .wjDelRow{width:48px;min-width:48px;min-height:48px;padding:8px;margin:0;font-size:20px;line-height:1}
 .wjBuy input{width:100%;min-height:56px;font-size:18px;margin:2px 0 0;box-sizing:border-box}
 .wjBuy input.wjLock,.wjBuy input:disabled{background:#e5e7eb!important;color:#64748b!important;-webkit-text-fill-color:#64748b;opacity:1;filter:grayscale(1)}
 .wjBuyNew{margin:4px 0 0;font-size:14px;font-weight:700;color:#9a3412;background:#ffedd5;border-radius:8px;padding:4px 8px}
-.wjBuy .wjDelRow{width:auto;min-width:64px;margin:8px 0 0;font-size:15px}
+.wjBuy .wjDelRow{width:auto;min-width:48px;margin:0;font-size:20px}
 #wjAddMatRow{margin-top:8px}
 </style></head><body>
 <div id="app"></div>
+<script src="shared/qr.js"></script>
 <script>
 "use strict";
 (function(){
@@ -222,14 +227,14 @@ window.TMC={P:P,L:L};
 
 /* ---------------- Texts EN / FR / AR / AF (Afrikaans). Arabic uses a right-to-left layout. ---------------- */
 const T={en:{
-hello:"Hi",reports:"Reports",rpPick:"Choose a report",rpToday:"Today",rpMonth:"This month",rpDates:"Pick dates",rpFrom:"From",rpTo:"To",rpShow:"Show",rpXls:"📥 Download Excel",rpPrint:"🖨️ Print",rpBack:"⬅ Back",rpNone:"No data for these dates.",rpPeriod:"Period",rpDemo:"Notes per person",rpDate:"Date",rpPerson:"Person",rpNotes:"Notes",rpChars:"Letters",phTake:"📷 Take photo",phPick:"🖼️ Choose from phone",phDemo:"Photo (demo)",rpTot:"Total",rpItem:"Item",rpQty:"Count",name:"Your name",nameH:"Type your name",go:"Continue",needName:"Please type your name.",
+hello:"Hi",reports:"Reports",rpPick:"Choose a report",rpToday:"Today",rpMonth:"This month",rpDates:"Pick dates",rpFrom:"From",rpTo:"To",rpShow:"Show",rpXls:"📥 Download Excel",rpPrint:"🖨️ Print",rpBack:"⬅ Back",rpNone:"No data for these dates.",rpPeriod:"Period",rpDemo:"Notes per person",rpDate:"Date",rpPerson:"Person",rpNotes:"Notes",rpChars:"Letters",phTake:"📷 Take photo",phPick:"🖼️ Choose from phone",phDemo:"Photo (demo)",rpTot:"Total",rpItem:"Item",rpQty:"Count",name:"Your name",nameH:"Type your name",go:"Continue",needName:"Please type your name.",given:"Name",givenH:"Type your name",sur:"Surname",surH:"Type your surname",needSur:"Please type your surname.",
 pinT:"Enter your PIN",pin:"PIN",pinWrong:"Wrong PIN. Try again.",pinLock:"Too many wrong PINs. Try again in %m min.",other:"Use a different name",
 setT:"Choose a PIN",setH:"4 to 6 numbers. You will use it every time.",pin2:"Type the PIN again",pinBad:"Use 4 to 6 numbers.",pinDiff:"The two PINs are not the same.",save:"Save",
 setupT:"First Admin setup",setupH:"You are the first user. Choose the Admin PIN.",
 waitT:"Waiting for approval",waitH:"%n, the Admin must approve you. Ask the Admin, then tap Check again.",check:"🔄 Check again",
 rejT:"Not approved",rejH:"The Admin did not approve this name. Ask the Admin.",blkT:"Blocked",blkH:"This name is blocked. Ask the Admin.",
 netT:"Internet needed",netH:"Connect to the internet once so the app can load the users.",retry:"🔄 Try again",loading:"Loading…",
-home:"Home",work:"Work",users:"Users",settings:"Settings",share:"Share app",syncNow:"🔄 Sync now",
+home:"Home",work:"Work",users:"Users",settings:"Settings",share:"Share app",shareWa:"💬 Send on WhatsApp",shareQr:"📷 Show QR code",shareMsg:"Here is the app:",syncNow:"🔄 Sync now",
 phT:"🧩 APP FEATURES GO HERE",phH:"This tab is a placeholder. Each app puts its own screens here.",exT:"Example note (demo)",exAdd:"Save note",fix:"✏️ Fix",fixT:"✏️ Fix a mistake (Admin)",fixSave:"💾 Save fix",fixOnly:"Only the Admin can fix a saved record.",fixRef:"⚠️ Your fix was not saved. Only the Admin can fix. Sign in as the Admin and try again.",fixed:"fixed by",can:"What I can do",canH:"Ticked = allowed. Ask the Admin to change it.",canEd:"✅ Allowed for",dupT:"Already asked - wait for Admin",dupH:"This name already asked once. Wait for the Admin. If you were approved, type your name and PIN to sign in.",canAdm:"⭐ Admin only: ✏️ Fix, 👥 Approve users",lkFix:"✏️ Fix",lkApp:"👥 Approve users",admOnly:"Admin only",canAll:"⭐ Admin: you can do everything.",noAccess:"You are not allowed to do this.",repT:"📊 Report",expT:"📤 Export",exNone:"No notes yet.",
 synced:"Synced",syncErr:"Sync problem",syncOff:"Not connected yet",offline:"Offline",last:"Last sync",
 pwT:"⚠️ %n change(s) not sent to the Sheet yet",pwOff:"No internet — they will be sent when you are online.",pwDel:"Tap 🔄 Sync now before deleting the app or clearing data, or these changes will be lost.",
@@ -242,14 +247,14 @@ logoutPend:"⚠️ %n change(s) are not sent yet. They stay on this phone and wi
 wipe:"🗑️ Clear this app on this phone",wipeQ:"Delete this app's data on this phone? Other apps are not touched.",wipePend:"⚠️ %n change(s) are NOT sent and will be LOST. Delete anyway?",
 draft:"Your unsaved text was kept.",ncT:"🔴 Not connected yet",ncH:"The app cannot reach the Sheet. Your work is kept on this phone and sent when it connects.",ncOff:"Not connected yet. No Sheet link in this app yet. Your work stays on this phone."},
 fr:{
-hello:"Bonjour",reports:"Rapports",rpPick:"Choisir un rapport",rpToday:"Aujourd'hui",rpMonth:"Ce mois",rpDates:"Choisir les dates",rpFrom:"Du",rpTo:"Au",rpShow:"Afficher",rpXls:"📥 Télécharger Excel",rpPrint:"🖨️ Imprimer",rpBack:"⬅ Retour",rpNone:"Aucune donnée pour ces dates.",rpPeriod:"Période",rpDemo:"Notes par personne",rpDate:"Date",rpPerson:"Personne",rpNotes:"Notes",rpChars:"Lettres",phTake:"📷 Prendre une photo",phPick:"🖼️ Choisir dans le téléphone",phDemo:"Photo (démo)",rpTot:"Total",rpItem:"Élément",rpQty:"Nombre",name:"Votre nom",nameH:"Écrivez votre nom",go:"Continuer",needName:"Écrivez votre nom.",
+hello:"Bonjour",reports:"Rapports",rpPick:"Choisir un rapport",rpToday:"Aujourd'hui",rpMonth:"Ce mois",rpDates:"Choisir les dates",rpFrom:"Du",rpTo:"Au",rpShow:"Afficher",rpXls:"📥 Télécharger Excel",rpPrint:"🖨️ Imprimer",rpBack:"⬅ Retour",rpNone:"Aucune donnée pour ces dates.",rpPeriod:"Période",rpDemo:"Notes par personne",rpDate:"Date",rpPerson:"Personne",rpNotes:"Notes",rpChars:"Lettres",phTake:"📷 Prendre une photo",phPick:"🖼️ Choisir dans le téléphone",phDemo:"Photo (démo)",rpTot:"Total",rpItem:"Élément",rpQty:"Nombre",name:"Votre nom",nameH:"Écrivez votre nom",go:"Continuer",needName:"Écrivez votre nom.",given:"Prénom",givenH:"Écrivez votre prénom",sur:"Nom",surH:"Écrivez votre nom",needSur:"Écrivez votre nom de famille.",
 pinT:"Entrez votre PIN",pin:"PIN",pinWrong:"PIN incorrect. Réessayez.",pinLock:"Trop de PIN erronés. Réessayez dans %m min.",other:"Utiliser un autre nom",
 setT:"Choisissez un PIN",setH:"4 à 6 chiffres. Vous l'utiliserez à chaque fois.",pin2:"Retapez le PIN",pinBad:"Utilisez 4 à 6 chiffres.",pinDiff:"Les deux PIN ne sont pas pareils.",save:"Enregistrer",
 setupT:"Configuration de l'Admin",setupH:"Vous êtes le premier utilisateur. Choisissez le PIN Admin.",
 waitT:"En attente d'approbation",waitH:"%n, l'Admin doit vous approuver. Demandez à l'Admin, puis touchez Vérifier.",check:"🔄 Vérifier",
 rejT:"Non approuvé",rejH:"L'Admin n'a pas approuvé ce nom. Demandez à l'Admin.",blkT:"Bloqué",blkH:"Ce nom est bloqué. Demandez à l'Admin.",
 netT:"Internet nécessaire",netH:"Connectez-vous une fois à internet pour charger les utilisateurs.",retry:"🔄 Réessayer",loading:"Chargement…",
-home:"Accueil",work:"Travail",users:"Utilisateurs",settings:"Réglages",share:"Partager l'app",syncNow:"🔄 Synchroniser",
+home:"Accueil",work:"Travail",users:"Utilisateurs",settings:"Réglages",share:"Partager l'app",shareWa:"💬 Envoyer sur WhatsApp",shareQr:"📷 Voir le code QR",shareMsg:"Voici l'application :",syncNow:"🔄 Synchroniser",
 phT:"🧩 LES FONCTIONS DE L'APP VONT ICI",phH:"Cet onglet est un emplacement. Chaque app y met ses écrans.",exT:"Note d'exemple (démo)",exAdd:"Enregistrer la note",fix:"✏️ Corriger",fixT:"✏️ Corriger une erreur (Admin)",fixSave:"💾 Enregistrer",fixOnly:"Seul l'Admin peut corriger un enregistrement.",fixRef:"⚠️ Votre correction n'est pas enregistrée. Seul l'Admin peut corriger. Connectez-vous comme Admin et réessayez.",fixed:"corrigé par",can:"Mes droits",canH:"Coché = autorisé. Demandez à l'Admin pour changer.",canEd:"✅ Autorisé pour",dupT:"Déjà demandé - attendez l'Admin",dupH:"Ce nom a déjà demandé. Attendez l'Admin. Si vous êtes accepté, tapez votre nom et PIN.",canAdm:"⭐ Admin seulement : ✏️ Corriger, 👥 Approuver",lkFix:"✏️ Corriger",lkApp:"👥 Approuver",admOnly:"Admin seulement",canAll:"⭐ Admin : vous pouvez tout faire.",noAccess:"Vous n'avez pas le droit de faire ceci.",repT:"📊 Rapport",expT:"📤 Exporter",exNone:"Pas encore de notes.",
 synced:"Synchronisé",syncErr:"Problème de synchro",syncOff:"Pas connecté — pas encore",offline:"Hors ligne",last:"Dernière synchro",
 pwT:"⚠️ %n modification(s) pas encore envoyée(s) à la feuille",pwOff:"Pas d'internet — elles seront envoyées dès que vous serez en ligne.",pwDel:"Touchez 🔄 Synchroniser avant de supprimer l'application ou d'effacer les données, sinon ces modifications seront perdues.",
@@ -262,14 +267,14 @@ logoutPend:"⚠️ %n modification(s) pas encore envoyée(s). Elles restent sur 
 wipe:"🗑️ Effacer cette app sur ce téléphone",wipeQ:"Effacer les données de cette app sur ce téléphone ? Les autres apps ne sont pas touchées.",wipePend:"⚠️ %n modification(s) NON envoyée(s) seront PERDUES. Effacer quand même ?",
 draft:"Votre texte non enregistré a été gardé.",ncT:"🔴 Pas connecté — pas encore",ncH:"L'app n'arrive pas à joindre la feuille. Votre travail reste sur ce téléphone et sera envoyé à la connexion.",ncOff:"Pas connecté — pas encore. Pas de lien Sheet. Le travail reste sur ce téléphone."},
 af:{
-hello:"Hallo",reports:"Verslae",rpPick:"Kies 'n verslag",rpToday:"Vandag",rpMonth:"Hierdie maand",rpDates:"Kies datums",rpFrom:"Van",rpTo:"Tot",rpShow:"Wys",rpXls:"📥 Laai Excel af",rpPrint:"🖨️ Druk",rpBack:"⬅ Terug",rpNone:"Niks vir hierdie datums nie.",rpPeriod:"Tydperk",rpDemo:"Notas per persoon",rpDate:"Datum",rpPerson:"Persoon",rpNotes:"Notas",rpChars:"Letters",phTake:"📷 Neem foto",phPick:"🖼️ Kies van foon",phDemo:"Foto (toets)",rpTot:"Totaal",rpItem:"Item",rpQty:"Aantal",name:"Jou naam",nameH:"Tik jou naam",go:"Gaan aan",needName:"Tik asseblief jou naam.",
+hello:"Hallo",reports:"Verslae",rpPick:"Kies 'n verslag",rpToday:"Vandag",rpMonth:"Hierdie maand",rpDates:"Kies datums",rpFrom:"Van",rpTo:"Tot",rpShow:"Wys",rpXls:"📥 Laai Excel af",rpPrint:"🖨️ Druk",rpBack:"⬅ Terug",rpNone:"Niks vir hierdie datums nie.",rpPeriod:"Tydperk",rpDemo:"Notas per persoon",rpDate:"Datum",rpPerson:"Persoon",rpNotes:"Notas",rpChars:"Letters",phTake:"📷 Neem foto",phPick:"🖼️ Kies van foon",phDemo:"Foto (toets)",rpTot:"Totaal",rpItem:"Item",rpQty:"Aantal",name:"Jou naam",nameH:"Tik jou naam",go:"Gaan aan",needName:"Tik asseblief jou naam.",given:"Naam",givenH:"Tik jou naam",sur:"Van",surH:"Tik jou van",needSur:"Tik asseblief jou van.",
 pinT:"Tik jou PIN",pin:"PIN",pinWrong:"Verkeerde PIN. Probeer weer.",pinLock:"Te veel verkeerde PINs. Probeer weer oor %m min.",other:"Gebruik 'n ander naam",
 setT:"Kies 'n PIN",setH:"4 tot 6 syfers. Jy gebruik dit elke keer.",pin2:"Tik die PIN weer",pinBad:"Gebruik 4 tot 6 syfers.",pinDiff:"Die twee PINs is nie dieselfde nie.",save:"Stoor",
 setupT:"Eerste Admin opstel",setupH:"Jy is die eerste gebruiker. Kies die Admin PIN.",
 waitT:"Wag vir die Admin",waitH:"%n, die Admin moet jou eers goedkeur. Vra die Admin, en tik dan Kyk weer.",check:"🔄 Kyk weer",
 rejT:"Nie goedgekeur nie",rejH:"Die Admin het hierdie naam nie goedgekeur nie. Vra die Admin.",blkT:"Geblok",blkH:"Hierdie naam is geblok. Vra die Admin.",
 netT:"Internet nodig",netH:"Gaan een keer op die internet sodat die app die gebruikers kan laai.",retry:"🔄 Probeer weer",loading:"Laai…",
-home:"Tuis",work:"Werk",users:"Mense",settings:"Instel",share:"Deel app",syncNow:"🔄 Sync nou",
+home:"Tuis",work:"Werk",users:"Mense",settings:"Instel",share:"Deel app",shareWa:"💬 Stuur op WhatsApp",shareQr:"📷 Wys QR-kode",shareMsg:"Hier is die app:",syncNow:"🔄 Sync nou",
 phT:"🧩 DIE APP SE DELE KOM HIER",phH:"Hierdie blad hou net plek. Elke app sit sy eie skerms hier.",exT:"Voorbeeld nota (toets)",exAdd:"Stoor nota",fix:"✏️ Maak reg",fixT:"✏️ Maak 'n fout reg (Admin)",fixSave:"💾 Stoor",fixOnly:"Net die Admin kan iets wat gestoor is regmaak.",fixRef:"⚠️ Jou regmaak is nie gestoor nie. Net die Admin kan iets regmaak. Teken in as die Admin en probeer weer.",fixed:"reggemaak deur",can:"Wat ek mag doen",canH:"Gemerk = mag. Vra die Admin om dit te verander.",canEd:"✅ Mag vir",dupT:"Klaar gevra - wag vir die Admin",dupH:"Hierdie naam het klaar gevra. Wag vir die Admin. As jy goedgekeur is, tik jou naam en PIN om in te gaan.",canAdm:"⭐ Net Admin: ✏️ Maak reg, 👥 Keur mense goed",lkFix:"✏️ Maak reg",lkApp:"👥 Keur mense goed",admOnly:"Net Admin",canAll:"⭐ Admin: jy mag alles doen.",noAccess:"Jy mag dit nie doen nie.",repT:"📊 Verslag",expT:"📤 Stuur uit",exNone:"Nog geen notas nie.",
 synced:"Sync klaar",syncErr:"Sync probleem",syncOff:"Nie gekoppel nie — nog nie",offline:"Geen internet",last:"Laaste sync",
 pwT:"⚠️ %n verandering(e) nog nie na die Sheet gestuur nie",pwOff:"Geen internet nie — dit gaan weg sodra jy weer internet het.",pwDel:"Tik 🔄 Sync nou voor jy die app uitvee of die data skoonmaak, anders gaan hierdie veranderinge verlore.",
@@ -283,9 +288,9 @@ wipe:"🗑️ Vee hierdie app op hierdie foon uit",wipeQ:"Vee hierdie app se dat
 draft:"Jou teks wat nie gestoor was nie, is gehou.",ncT:"🔴 Nie gekoppel nie — nog nie",ncH:"Die app kan nie by die Sheet kom nie. Jou werk bly op hierdie foon en gaan weg sodra dit koppel.",ncOff:"Nie gekoppel nie — nog nie. Geen Sheet-skakel nie. Jou werk bly op hierdie foon."},
 ar:{
 hello:"مرحبا",reports:"التقارير",rpPick:"اختر تقريرا",rpToday:"اليوم",rpMonth:"هذا الشهر",rpDates:"اختر التواريخ",rpFrom:"من",rpTo:"إلى",rpShow:"عرض",rpXls:"📥 تنزيل Excel",rpPrint:"🖨️ طباعة",rpBack:"⬅ رجوع",rpNone:"لا توجد بيانات لهذه التواريخ.",rpPeriod:"الفترة",rpDemo:"الملاحظات لكل شخص",rpDate:"التاريخ",rpPerson:"الشخص",rpNotes:"الملاحظات",rpChars:"الحروف",phTake:"📷 التقط صورة",phPick:"🖼️ اختر من الهاتف",phDemo:"صورة (تجربة)",
-rpTot:"المجموع",rpItem:"البند",rpQty:"العدد",name:"اسمك",nameH:"اكتب اسمك",go:"متابعة",needName:"من فضلك اكتب اسمك.",pinT:"أدخل رمز PIN",pin:"PIN",pinWrong:"رمز خاطئ. حاول مرة أخرى.",pinLock:"رموز PIN خاطئة كثيرة. حاول مرة أخرى بعد %m دقيقة.",other:"استخدام اسم آخر",setT:"اختر رمز PIN",setH:"من 4 إلى 6 أرقام. ستستخدمه كل مرة.",pin2:"اكتب الرمز مرة أخرى",pinBad:"استخدم من 4 إلى 6 أرقام.",pinDiff:"الرمزان غير متطابقين.",
+rpTot:"المجموع",rpItem:"البند",rpQty:"العدد",name:"اسمك",nameH:"اكتب اسمك",go:"متابعة",needName:"من فضلك اكتب اسمك.",given:"الاسم",givenH:"اكتب اسمك",sur:"اسم العائلة",surH:"اكتب اسم العائلة",needSur:"من فضلك اكتب اسم العائلة.",pinT:"أدخل رمز PIN",pin:"PIN",pinWrong:"رمز خاطئ. حاول مرة أخرى.",pinLock:"رموز PIN خاطئة كثيرة. حاول مرة أخرى بعد %m دقيقة.",other:"استخدام اسم آخر",setT:"اختر رمز PIN",setH:"من 4 إلى 6 أرقام. ستستخدمه كل مرة.",pin2:"اكتب الرمز مرة أخرى",pinBad:"استخدم من 4 إلى 6 أرقام.",pinDiff:"الرمزان غير متطابقين.",
 save:"حفظ",setupT:"إعداد المسؤول الأول",setupH:"أنت أول مستخدم. اختر رمز المسؤول.",waitT:"بانتظار الموافقة",waitH:"%n، يجب أن يوافق المسؤول عليك. اسأل المسؤول ثم اضغط تحقق مرة أخرى.",check:"🔄 تحقق مرة أخرى",rejT:"غير موافق عليه",rejH:"لم يوافق المسؤول على هذا الاسم. اسأل المسؤول.",blkT:"محظور",blkH:"هذا الاسم محظور. اسأل المسؤول.",netT:"يلزم الإنترنت",netH:"اتصل بالإنترنت مرة واحدة ليتم تحميل المستخدمين.",retry:"🔄 حاول مرة أخرى",
-loading:"جار التحميل…",home:"الرئيسية",work:"العمل",users:"المستخدمون",settings:"الإعدادات",share:"مشاركة التطبيق",syncNow:"🔄 مزامنة الآن",phT:"🧩 ميزات التطبيق توضع هنا",phH:"هذا التبويب مكان مخصص. كل تطبيق يضع شاشاته هنا.",exT:"ملاحظة مثال (تجربة)",exAdd:"حفظ الملاحظة",fix:"✏️ تصحيح",fixT:"✏️ تصحيح خطأ (المدير)",fixSave:"💾 حفظ التصحيح",fixOnly:"المدير فقط يمكنه تصحيح سجل محفوظ.",fixRef:"⚠️ لم يتم حفظ التصحيح. المدير فقط يمكنه التصحيح. سجّل الدخول كمدير وحاول مرة أخرى.",
+loading:"جار التحميل…",home:"الرئيسية",work:"العمل",users:"المستخدمون",settings:"الإعدادات",share:"مشاركة التطبيق",shareWa:"💬 إرسال عبر واتساب",shareQr:"📷 عرض رمز QR",shareMsg:"هذا هو التطبيق:",syncNow:"🔄 مزامنة الآن",phT:"🧩 ميزات التطبيق توضع هنا",phH:"هذا التبويب مكان مخصص. كل تطبيق يضع شاشاته هنا.",exT:"ملاحظة مثال (تجربة)",exAdd:"حفظ الملاحظة",fix:"✏️ تصحيح",fixT:"✏️ تصحيح خطأ (المدير)",fixSave:"💾 حفظ التصحيح",fixOnly:"المدير فقط يمكنه تصحيح سجل محفوظ.",fixRef:"⚠️ لم يتم حفظ التصحيح. المدير فقط يمكنه التصحيح. سجّل الدخول كمدير وحاول مرة أخرى.",
 fixed:"صححه",can:"ما يمكنني فعله",canH:"المؤشَّر = مسموح. اطلب من المدير التغيير.",canEd:"✅ مسموح لـ",dupT:"تم الطلب - انتظر المدير",dupH:"هذا الاسم طلب من قبل. انتظر المدير. إذا تمت الموافقة، اكتب اسمك والرقم السري.",canAdm:"⭐ للمدير فقط: ✏️ تصحيح، 👥 قبول المستخدمين",lkFix:"✏️ تصحيح",lkApp:"👥 قبول المستخدمين",admOnly:"للمدير فقط",canAll:"⭐ المدير: يمكنك فعل كل شيء.",noAccess:"غير مسموح لك بهذا.",repT:"📊 تقرير",
 expT:"📤 تصدير",exNone:"لا توجد ملاحظات بعد.",synced:"تمت المزامنة",syncErr:"مشكلة في المزامنة",syncOff:"المزامنة غير مُعدة",offline:"غير متصل",last:"آخر مزامنة",pwT:"⚠️ %n تغيير لم يُرسل إلى الجدول بعد",pwOff:"لا يوجد إنترنت — سيتم الإرسال عند الاتصال.",pwDel:"اضغط 🔄 مزامنة الآن قبل حذف التطبيق أو مسح البيانات، وإلا ستضيع هذه التغييرات.",updT:"🆕 نسخة جديدة جاهزة",updB:"⬆️ تحديث الآن",updChk:"البحث عن تحديث",updNone:"لديك آخر نسخة.",
 updGo:"جارٍ التحديث… يرجى الانتظار",updGo2:"لا تغلق التطبيق. عملك المحفوظ يبقى كما هو.",ver:"النسخة",insBtn:"📲 تثبيت التطبيق",insIos:"اضغط مشاركة ⬆️ ثم إضافة إلى الشاشة الرئيسية ➕",shareH:"امسح هذا الرمز بالهاتف الآخر، أو أرسل الرابط.",shareB:"📤 إرسال الرابط",copy:"📋 نسخ الرابط",copied:"تم النسخ",close:"إغلاق",pend:"بانتظار",act:"موافق عليه",rej:"مرفوض",blk:"محظور",approve:"✅ موافقة",reject:"❌ رفض",block:"⛔ حظر",unblock:"↩️ إلغاء الحظر",
@@ -310,6 +315,12 @@ const ADMIN_KEY=C.ADMIN_ALIASES[0];
 const NK=x=>{const n=String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[\s.]+/g,"");return C.ADMIN_ALIASES.indexOf(n)>=0?ADMIN_KEY:n};
 const clean=x=>String(x||"").trim().replace(/\s+/g," ");
 window.TMC.NK=NK;
+function joinName(g,s){return clean(clean(g)+" "+clean(s))}
+function splitLast(n){n=clean(n);if(!n)return{g:"",s:""};const i=n.lastIndexOf(" ");return i<0?{g:n,s:""}:{g:clean(n.slice(0,i)),s:clean(n.slice(i+1))}}
+function lastGiven(){const v=L.get("lastGiven");return v!=null&&v!==""?v:splitLast(L.get("lastName")||"").g}
+function lastSur(){const v=L.get("lastSur");return v!=null?v:splitLast(L.get("lastName")||"").s}
+function isOneWord(n){n=clean(n);return !!n&&!/\s/.test(n)}
+window.TMC.joinName=joinName;window.TMC.splitLast=splitLast;
 
 /* ---------------- Records + sync ---------------- */
 let R=L.j("recs",{}),dirty=L.j("dirty",{});
@@ -319,7 +330,40 @@ const all=kind=>Object.keys(R).map(k=>R[k]).filter(r=>r.kind===kind&&!r.del).map
 /* ADMIN FIX RULE: staff may only ADD. Changing/deleting an existing record (not "u") is Admin-only; the server enforces it too. */
 /* PERMISSIONS: the Admin ticks what each person may do (CONFIG.PERMS). Admin = everything. The server checks too. */
 function permsOf(u){return u&&Array.isArray(u.perms)?u.perms:(C.PERM_DEFAULT||[])}
-function can(p,u){u=u||me();return !!u&&(!!u.admin||permsOf(u).indexOf(p)>=0)}
+function can(p,u){u=u||me();return !!u&&(!!u.admin||isDep(u)||permsOf(u).indexOf(p)>=0)}
+/* ==== BASE VER 16 DEPUTY ADMIN (sample, phone only; server patch is held) ==== */
+function depFlag(u){return !!u&&(u.deputy===1||u.deputy===true||u.deputy==="1")}
+function isDep(u){return !!u&&!u.admin&&u.status==="active"&&depFlag(u)&&!isMain(u)}
+function canApproveUsers(u){u=u||me();return !!u&&(!!u.admin||isDep(u))}
+function sameExcept(a,b,skip){const c=o=>{const x=Object.assign({},o||{});skip.forEach(k=>delete x[k]);return JSON.stringify(Object.keys(x).sort().map(k=>[k,x[k]]))};return c(a)===c(b)}
+const apWait=d=>!!d&&(d.ap===0||d.ap==="0");
+function depUOk(k,data){const m=me();if(!m)return true;const o=R[k]&&!R[k].del?R[k].data:null,od=depFlag(o),nd=depFlag(data);
+  if(od!==nd&&!isMain(m))return false;if(nd&&data&&(data.admin||isMain(data)||data.status!=="active"))return false;
+  if(m.admin||!o||String(o.id)===String(m.id)||!isDep(m))return true;
+  return o.status==="pending"&&!!data&&data.status==="active"&&!data.admin&&NK(data.name)!==ADMIN_KEY&&sameExcept(o,data,["status","perms"])}
+function depApOk(kind,o,n){return isDep(me())&&kind!=="u"&&apWait(o)&&!!n&&n.ap===1&&n.apBy===me().name&&sameExcept(o,n,["ap","apBy","apAt","apWhy"])}
+function depTok(u){return u.admin?canFix():!!(sTok()||!sCode())}
+function depApprove(kind,id,why){const u=me();if(!u||!(u.admin||isDep(u))||kind==="u"||!depTok(u))return {ok:false,error:"admin_only"};
+  const r=R[kind+":"+id];if(!r||r.del||!apWait(r.data))return {ok:false,error:"not_waiting"};
+  const d=Object.assign({},r.data,{ap:1,apBy:u.name,apAt:new Date().toISOString()});if(why)d.apWhy=String(why).slice(0,160);
+  return put(kind,id,d)===false?{ok:false,error:"refused"}:{ok:true}}
+function depCancel(kind,id,why){const u=me();if(!u||!(u.admin||isDep(u))||kind==="u"||!depTok(u))return {ok:false,error:"admin_only"};
+  const k=kind+":"+id,r=R[k];if(!r||r.del||!apWait(r.data))return {ok:false,error:"not_waiting"};
+  why=String(why||"").replace(/\s+/g," ").trim().slice(0,160);if(!why)return {ok:false,error:"need_reason"};
+  if(updLock){toast(t("updGo"));return {ok:false,error:"updating"}}
+  const d=Object.assign({},r.data,{cx:1,cxBy:u.name,cxAt:new Date().toISOString(),cxWhy:why});
+  R[k]={kind:kind,id:String(id),u:Math.max(Date.now(),r.u+1),del:1,data:d};dirty[k]=1;saveR();syncSoon();return {ok:true}}
+function depCtl(u,m){return isMain(m)&&u&&u.status==="active"&&!u.admin&&!isMain(u)?`<button type="button" class="sm dep${depFlag(u)?" on":""}" data-dep="${esc(u.id)}" data-on="${depFlag(u)?0:1}" id="depB_${esc(u.id)}">🎖️ ${esc(t(depFlag(u)?"depRem":"depMake"))}</button>`:""}
+function setDeputy(uid,on){const m=me();if(!isMain(m)){toast(t("depNo"));return false}const u=Object.assign({},users().find(x=>x.id===uid));
+  if(!u.id||u.admin||isMain(u)||u.status!=="active")return false;if(on)u.deputy=1;else delete u.deputy;
+  const ok=put("u",u.id,u)!==false;if(ok)toast(t(on?"depOn":"depOff").replace("%n",u.name));return ok}
+{const st=document.createElement("style");st.textContent=".sm.dep{background:#7c3aed;color:#fff}.sm.dep.on{background:#fff;color:#7c3aed;border:2px solid #7c3aed}.depBox{border:2px solid #7c3aed;background:#f5f3ff}";document.head.appendChild(st)}
+Object.assign(T.en,{depT:"Deputy Admin",depH:"You can approve, reject and cancel waiting people and records, open photos, see all reports and do all daily work. Updates, publishing, Admins, ticks and fixing stay with the main Admin.",depMake:"Deputy Admin",depRem:"Remove Deputy",depOn:"%n is now Deputy Admin.",depOff:"%n is no longer Deputy Admin.",depNo:"Only the main Admin can do this.",depSrv:"Not saved yet: Deputy approvals work after the next server update. Ask the main Admin."});
+Object.assign(T.fr,{depT:"Admin adjoint",depH:"Vous pouvez approuver, refuser et annuler les personnes et enregistrements en attente, ouvrir les photos, voir tous les rapports et faire tout le travail du jour. Les mises à jour, la publication, les Admins, les cases et les corrections restent à l'Admin principal.",depMake:"Admin adjoint",depRem:"Retirer adjoint",depOn:"%n est maintenant Admin adjoint.",depOff:"%n n'est plus Admin adjoint.",depNo:"Seul l'Admin principal peut faire ceci.",depSrv:"Pas encore enregistré : les approbations de l'Admin adjoint marchent après la prochaine mise à jour du serveur. Demandez à l'Admin principal."});
+Object.assign(T.ar,{depT:"نائب المسؤول",depH:"يمكنك الموافقة على الأشخاص والسجلات المنتظرة ورفضها وإلغاءها، وفتح الصور، ورؤية كل التقارير والقيام بكل العمل اليومي. التحديثات والنشر والمسؤولون والصلاحيات والتصحيح تبقى للمسؤول الرئيسي.",depMake:"نائب المسؤول",depRem:"إزالة النائب",depOn:"%n الآن نائب المسؤول.",depOff:"%n لم يعد نائب المسؤول.",depNo:"فقط المسؤول الرئيسي يمكنه القيام بذلك.",depSrv:"لم يُحفظ بعد: موافقات نائب المسؤول تعمل بعد تحديث الخادم القادم. اسأل المسؤول الرئيسي."});
+Object.assign(T.af,{depT:"Adjunk-Admin",depH:"Jy kan wagtende mense en rekords goedkeur, afkeur en kanselleer, foto's oopmaak, alle verslae sien en al die daaglikse werk doen. Opdaterings, publisering, Admins, merkies en regstellings bly by die hoof-Admin.",depMake:"Adjunk-Admin",depRem:"Verwyder Adjunk",depOn:"%n is nou Adjunk-Admin.",depOff:"%n is nie meer Adjunk-Admin nie.",depNo:"Net die hoof-Admin kan dit doen.",depSrv:"Nog nie gestoor nie: Adjunk-goedkeurings werk ná die volgende bedienerdatering. Vra die hoof-Admin."});
+Object.assign(window.TMC,{isDep:isDep,canApproveUsers:canApproveUsers,setDeputy:setDeputy,depUOk:depUOk,depApOk:depApOk,depApprove:depApprove,depCancel:depCancel});
+/* ==== BASE VER 16 DEPUTY ADMIN END ==== */
 /* TMC version standard (Johan 14 Nov 2026): label under the app name = app version only, e.g. v1.6.1 */
 function verLabel(){return "v"+(C.VERSION||C.VER)}  /* app version only (standard, 14 Nov 03:47); BASE_VERSION is not shown */
 function canKind(kind,what,u){const k=(C.PERM_KINDS||{})[kind];return !k||!k[what]||can(k[what],u)}
@@ -327,7 +371,7 @@ function permLab(p){return p[lang]||p.en}
 /* VER 6 ADMIN FIX RULE (phone): role + token decide, never the team code alone. Admin with a token = fix, even if a team code is saved.
    A team-code phone with no token counts as staff (the server refuses its fixes). See tests/admin_fix_test_spec.md. */
 function canFix(){const m=me();if(!(m&&m.admin))return false;return !!(sTok()||!sCode())}
-function put(kind,id,data){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
+function put(kind,id,data){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind==="u"&&!depUOk(k,data)){toast(t("depNo"));return false}if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()&&!depApOk(kind,R[k].data,data)){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
 function remove(kind,id){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u")return false;if(kind!=="u"&&!canFix()){alert(t("fixOnly"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:1,data:null};dirty[k]=1;saveR();syncSoon();return true}
 /* fix(): Admin changes one field; old value, Admin name and time are kept in data._fix (audit column) and the server "Fix log" tab. */
 function fix(kind,id,field,val){if(!canFix())return false;const k=kind+":"+id,r=R[k];if(!r||r.del)return false;const d=Object.assign({},r.data),old=d[field];if(String(old)===String(val))return true;
@@ -431,7 +475,7 @@ function fitTabs(){document.querySelectorAll("nav.tabs .tlab").forEach(el=>{el.s
 window.addEventListener("resize",fitTabs);
 window.TMC.fitTabs=fitTabs;
 /* ONE list feeds the bottom tabs AND the Home tiles (same screens, icons, names, order) */
-function tabsOf(u){return [["home","🏠"],...(workOk(u)?[["work","🔧"]]:[]),...(repOk(u)&&REPORTS.length?[["reports","📊"]]:[]),["can","✅"],...(u.admin?[["users","👥",users().filter(x=>x.status==="pending").length]]:[]),["settings","⚙️"]]}
+function tabsOf(u){return [["home","🏠"],...(workOk(u)?[["work","🔧"]]:[]),...(repOk(u)&&REPORTS.length?[["reports","📊"]]:[]),["can","✅"],...(canApproveUsers(u)?[["users","👥",users().filter(x=>x.status==="pending").length]]:[]),["settings","⚙️"]]}
 function repOk(u){u=u||me();return !!u&&(!!u.admin||can("reports",u))}
 function workOk(u){return (C.PERMS||[]).length===0||["view","add","reports","export"].some(p=>can(p,u))}
 function navBtn(k,ic,n){return `<button type="button" data-tab="${k}" class="${tab===k?"on":""}"><span class="ticon">${ic}</span><span class="tlab">${esc(t(k))}</span>${n?`<span class="badge">${n}</span>`:""}</button>`}
@@ -448,7 +492,7 @@ function signinHTML(){
   if(f.s==="gone")return card(`<h2 id="goneT">❌ ${esc(t("goneT"))}</h2><p class="hint" style="font-size:18px">${esc(t("goneH"))}</p><button type="button" id="fAgain" style="min-height:60px">${esc(t("again"))}</button><button type="button" class="sec" id="fOther" style="min-height:60px">${esc(t("other"))}</button>`);
   if(f.s==="rej")return card(`<h2>❌ ${esc(t("rejT"))}</h2><p class="hint">${esc(t("rejH"))}</p><button type="button" class="sec" id="fOther">${esc(t("other"))}</button>`);
   if(f.s==="blk")return card(`<h2>⛔ ${esc(t("blkT"))}</h2><p class="hint">${esc(t("blkH"))}</p><button type="button" class="sec" id="fOther">${esc(t("other"))}</button>`);
-  return `<div class="full tmcS" style="--tmcS-c:${esc(C.COLOR)};--tmcS-cd:${esc(C.COLOR_DARK)}"><div class="signin"><div class="card"><img class="tmcS-logo logo" src="icons/icon-192.png" width="84" height="84" alt=""><h2 class="tmcS-t">${esc(C.NAME)}</h2><select id="langSel" class="tmcS-lang" aria-label="Language">${LANGS.map(l=>`<option value="${l}"${l===lang?" selected":""}>🌐 ${langName(l)}</option>`).join("")}</select><input id="fName" class="tmcS-name" name="${C.APP_ID}-who" type="text" autocomplete="off" autocapitalize="words" spellcheck="true" autocorrect="on" data-lpignore="true" data-1p-ignore="true" placeholder="${esc(t("nameH"))}" value="${esc(L.get("lastName")||"")}"><p class="err tmcS-err" id="fErr"></p><button type="button" id="fName2" class="tmcS-go">${esc(t("go"))}</button>${insHTML()}</div><div id="ncW" class="bar ncW ncBox" role="alert"></div></div></div>`;
+  return `<div class="full tmcS" style="--tmcS-c:${esc(C.COLOR)};--tmcS-cd:${esc(C.COLOR_DARK)}"><div class="signin"><div class="card"><img class="tmcS-logo logo" src="icons/icon-192.png" width="84" height="84" alt=""><h2 class="tmcS-t">${esc(C.NAME)}</h2><select id="langSel" class="tmcS-lang" aria-label="Language">${LANGS.map(l=>`<option value="${l}"${l===lang?" selected":""}>🌐 ${langName(l)}</option>`).join("")}</select><label class="tmcS-lab" for="fName">${esc(t("given"))}</label><input id="fName" class="tmcS-name" name="${C.APP_ID}-who" type="text" autocomplete="off" autocapitalize="words" spellcheck="true" autocorrect="on" data-lpignore="true" data-1p-ignore="true" placeholder="${esc(t("givenH"))}" value="${esc(lastGiven())}" aria-label="${esc(t("given"))}"><label class="tmcS-lab" for="fSur">${esc(t("sur"))}</label><input id="fSur" class="tmcS-name tmcS-sur" name="${C.APP_ID}-sur" type="text" autocomplete="off" autocapitalize="words" spellcheck="true" autocorrect="on" data-lpignore="true" data-1p-ignore="true" placeholder="${esc(t("surH"))}" value="${esc(lastSur())}" aria-label="${esc(t("sur"))}"><p class="err tmcS-err" id="fErr"></p><button type="button" id="fName2" class="tmcS-go">${esc(t("go"))}</button>${insHTML()}</div><div id="ncW" class="bar ncW ncBox" role="alert" style="display:none"></div></div></div>`;
 }
 function err(m){const e=$("fErr");if(e){e.textContent=m;e.style.display="block"}}
 function bindCommon(){
@@ -460,8 +504,10 @@ function bindSignin(){
   bindCommon();
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on("fOther",()=>{flow=null;render()});
-  on("fName2",()=>startName($("fName").value));
-  const n=$("fName");if(n)n.onkeydown=e=>{if(e.key==="Enter")startName(n.value)};
+  on("fName2",()=>startFromBoxes());
+  const n=$("fName"),su=$("fSur");
+  if(n)n.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(su&&!clean(su.value))su.focus();else startFromBoxes()}};
+  if(su)su.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();startFromBoxes()}};
   on("fRetry",()=>startName(flow.name));
   on("fCheck",()=>{if(tokMode())return srvLookup(flow.name,false);const nm=flow.name;syncNow().then(()=>{const K=NK(nm);if(!users().some(u=>NK(u.name)===K)){flow={s:"gone",name:nm};return render()}lookup(nm)})});  // VER 7: request discarded → offer a fresh one
   on("fAgain",()=>startName(flow.name));
@@ -469,26 +515,29 @@ function bindSignin(){
   const p=$("fPin");if(p){p.focus();p.onkeydown=e=>{if(e.key==="Enter")(flow.s==="pin"?checkPin:setPin)()}}
 }
 /* VER 4 token flow: ask the script who this name is (works on a fresh phone with no code) */
-async function startName(raw){
+function needSurBack(){flow=null;render();return err(t("needSur"))}
+function startFromBoxes(){const g=clean(($("fName")||{}).value),s=clean(($("fSur")||{}).value);if(!g)return err(t("needName"));if(!s){L.set("lastGiven",g);L.set("lastSur","");L.set("lastName",g);return startName(g,{needSurIfNew:true})}const name=joinName(g,s);L.set("lastGiven",g);L.set("lastSur",s);L.set("lastName",name);return startName(name)}
+async function startName(raw,opt){
   const name=clean(raw);if(!name)return err(t("needName"));
-  L.set("lastName",name);
-  if(tokMode())return srvLookup(name,true);
+  const needSur=!!(opt&&opt.needSurIfNew);
+  if(!needSur)L.set("lastName",name);
+  if(tokMode())return srvLookup(name,!needSur,{needSurIfNew:needSur});
   // fresh phone / reinstall: pull everything from the Sheet BEFORE matching the name
   if(syncOn()&&!(+(L.get("since")||0)>0)){flow={s:"loading",name:name};render();await syncNow();
     if(!(+(L.get("since")||0)>0)&&!users().length){flow={s:"net",name:name};render();return}}
-  lookup(name);
+  lookup(name,false,needSur);
 }
-async function srvLookup(name,reg){
+async function srvLookup(name,reg,opt){
   flow={s:"loading",name:name};render();
   let j;try{j=await api({action:"status",name:name});if(j&&j.ok&&j.state==="none"&&reg)j=await api({action:"register",name:name})}catch(e){j=null}
-  if(!j||!j.ok){if(users().length)return lookup(name,true);flow={s:"net",name:name};return render()}
+  if(!j||!j.ok){if(users().length)return lookup(name,true,opt&&opt.needSurIfNew);flow={s:"net",name:name};return render()}
   const st=j.state;
   if(st==="active"){const u=users().find(x=>x.id===j.id)||{id:j.id,name:j.name};flow={s:j.hasPin?"pin":"set",u:Object.assign({},u,{name:j.name,salt:j.salt||u.salt}),name:name,srv:1};return render()}
   if(st==="setup"){flow={s:"set",setup:true,u:{id:"",name:C.ADMIN_NAME},name:name,srv:1};return render()}
   if(st==="blocked"){flow={s:"blk",name:name};return render()}
   if(st==="rejected"){flow={s:"rej",name:name};return render()}
   if(st==="dup"||(st==="pending"&&j.other)){flow={s:"dup",name:name,srv:1};return render()}  // ONE request per name per app
-  if(st==="none"&&!reg){flow={s:"gone",name:name};return render()}  // VER 7: the Admin discarded this request
+  if(st==="none"&&!reg){if(opt&&opt.needSurIfNew)return needSurBack();flow={s:"gone",name:name};return render()}  // VER 7: discarded; VER 17: one-word new request → need surname
   flow={s:"wait",name:name,srv:1};render();
 }
 async function gotToken(j,u){
@@ -498,8 +547,8 @@ async function gotToken(j,u){
   if(!me_.pinH&&u&&u.pinH){me_.pinH=u.pinH;me_.salt=u.salt;saveR()}
   L.set("uid",me_.id);L.set("uok",me_.id+":"+me_.pinH);tab="home";flow=null;render();
 }
-function lookup(name,localOnly){
-  if(tokMode()&&!localOnly)return srvLookup(name,true);
+function lookup(name,localOnly,needSur){
+  if(tokMode()&&!localOnly)return srvLookup(name,!needSur,{needSurIfNew:!!needSur});
   const K=NK(name),all_=users().filter(u=>NK(u.name)===K),ok=all_.filter(approved);
   if(ok.length===1){if(!ok[0].pinH&&ok[0].hasPin&&!tokMode()&&navigator.onLine&&!localOnly)return srvLookup(name,true);if((tokMode()||ok[0].hasPin)&&!ok[0].pinH){flow={s:"net",name:name};return render()}  // token phones only hold their own PIN hash
     flow={s:ok[0].pinH?"pin":"set",u:ok[0],name:name};return render()}
@@ -508,6 +557,8 @@ function lookup(name,localOnly){
     if(all_.some(u=>u.status==="rejected")){flow={s:"rej",name:name};return render()}
     if(!hasAdmin()&&K===ADMIN_KEY){flow={s:"set",setup:true,u:{id:"u"+Date.now(),name:C.ADMIN_NAME,status:"active",admin:1,dev:dev,at:new Date().toISOString()},name:name};return render()}
   }
+  // VER 17: a brand-new one-word name is not a join request — ask for the surname
+  if(needSur&&isOneWord(name)&&K!==ADMIN_KEY&&!users().some(u=>NK(u.name)===K))return needSurBack();
   // no single approved match (none, or 2+ sharing the key): a normal approval request
   if(tokMode()){flow={s:"net",name:name};return render()}  // token phones register on the server only
   const own=users().find(u=>u.status==="pending"&&NK(u.name)===K&&(ok.length<2||(u.dev===dev&&clean(u.name).toLowerCase()===name.toLowerCase())));
@@ -539,6 +590,8 @@ async function setPin(){
 function viewHTML(u){
   if(tab==="work")return workHTML(u);
   if(tab==="users")return usersHTML(u);
+  if(tab==="settings"&&shareQr)return shareQrHTML();
+  if(tab==="settings"&&syncScr)return syncHTML(u);
   if(tab==="settings")return settingsHTML(u);
   if(tab==="can")return canHTML(u);
   if(tab==="reports")return repScreenHTML(u);
@@ -746,21 +799,21 @@ function wBuyShowSug(inp){const wrap=inp.closest(".pick");if(!wrap)return;const 
 function wBuyRowHTML(r,i){const lock=!!(r.stock||r.pre||r.known);
   const tag=r.isNew?`<p class="wjBuyNew">${esc(t("wjNewFlag"))}</p>`:(r.pre?`<p class="wjIuPre">${esc(t("wjIuPre"))}</p>`:"");
   const nCls="wjBuyName"+(lock?" wjLock":""),dCls=c=>c+(lock?" wjLock":""),uCls="wjBuyUsed"+(r.piece?" wjLock":"");
-  return `<div class="wjBuy" data-r="${i}">${tag}
+  return `<div class="wjBuy" data-r="${i}"><div class="wjBuyHead"><button type="button" class="sec wjEdRow" data-buyed="${i}" aria-label="Edit">✏️</button><button type="button" class="sec wjDelRow" data-buydel="${i}" aria-label="${esc(t("wjDelRow"))}">🗑️</button></div>${tag}
     <label>${esc(t("wjItem"))}</label><div class="pick"><input class="${nCls}" type="text" autocomplete="off" spellcheck="true" value="${esc(r.type||"")}"${lock?" disabled":""}><div class="sug"></div></div>
     <div class="wjBuyDims"><div><label>${esc(t("wjH"))}</label><input class="${dCls("wjBuyH")}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(r.h||"")}"${lock?" disabled":""}></div>
     <div><label>${esc(t("wjW"))}</label><input class="${dCls("wjBuyW")}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(r.w||"")}"${lock?" disabled":""}></div>
     <div><label>${esc(t("wjLmm"))}</label><input class="${dCls("wjBuyL")}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(r.l||"")}"${lock?" disabled":""}></div></div>
     <div class="wjBuyQtyRow"><div><label>${esc(t("wjQtyShort"))}</label><input class="wjBuyQty" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(r.qty||"")}"></div>
-    <div><label>${esc(t("wjUsed"))}</label><input class="${uCls}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(r.used||"")}"${r.piece?" disabled":""}></div></div>
-    <button type="button" class="sec wjDelRow" data-buydel="${i}">${esc(t("wjDelRow"))}</button></div>`}
+    <div><label>${esc(t("wjUsed"))}</label><input class="${uCls}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(r.used||"")}"${r.piece?" disabled":""}></div></div></div>`}
 function wBuyListHTML(rows){return `<div id="wjBuyList">${(rows||[]).map(wBuyRowHTML).join("")}</div><button type="button" class="sec" id="wjAddMatRow">${esc(t("wjIuAdd"))}</button>`}
 function wBuyBind(){document.querySelectorAll(".wjBuyName").forEach(inp=>{inp.onfocus=inp.oninput=()=>wBuyShowSug(inp);inp.onblur=()=>setTimeout(()=>{const sug=inp.parentElement&&inp.parentElement.querySelector(".sug");if(sug)sug.style.display="none"},200)});
   document.querySelectorAll(".wjBuy .sug").forEach(sug=>{sug.onmousedown=ev=>{const d=ev.target.closest("[data-n]");if(!d)return;ev.preventDefault();const i=+sug.closest(".wjBuy").dataset.r,rows=wBuyRows();if(!rows||!rows[i])return;wBuyKeep();const n=d.getAttribute("data-n");if(d.getAttribute("data-new")){const it=wKnownItems().find(x=>foldName(x.desc)===foldName(n));if(it)wFillKnown(rows[i],it.desc);else wFillNew(rows[i],n)}else wFillKnown(rows[i],n);render()}});
   document.querySelectorAll(".wjBuyName,.wjBuyH,.wjBuyW,.wjBuyL,.wjBuyQty,.wjBuyUsed").forEach(el=>el.addEventListener("input",()=>wBuyKeep()));
   document.querySelectorAll("[data-buydel]").forEach(b=>b.onclick=()=>{wBuyKeep();const rows=wBuyRows();if(!rows)return;const i=+b.dataset.buydel;if(rows.length<=1){rows.splice(0,rows.length,wEmptyMatRow())}else rows.splice(i,1);render()});
+  document.querySelectorAll("[data-buyed]").forEach(b=>b.onclick=()=>{const el=document.querySelector('.wjBuy[data-r="'+b.dataset.buyed+'"] .wjBuyName');if(el&&!el.disabled){el.focus();el.select()}});
   const add=$("wjAddMatRow");if(add)add.onclick=()=>{wBuyKeep();const rows=wBuyRows();if(!rows)return;rows.push(wEmptyMatRow());render()}}
-function wPackBuy(rows){const packed=[],needQ={},needL={};
+function wPackBuy(rows,opt){const packed=[],needQ={},needL={},skip=!!(opt&&opt.skipStock);
   const used=rows.filter(r=>String(r.type||"").trim()||String(r.qty||"").trim()||String(r.used||"").trim()||String(r.h||"").trim());
   if(!used.length)return {err:"wjNeedPick"};
   for(const r of used){
@@ -769,19 +822,19 @@ function wPackBuy(rows){const packed=[],needQ={},needL={};
     const isNew=!!r.isNew,piece=!!r.piece||!(usedN>0);
     if(!piece&&(!(usedN>0)||Number.isNaN(usedN)))return {err:"wjNeedPick"};
     const it=wStockItems().find(x=>foldName(x.desc)===foldName(type));
-    if(!isNew&&!r.pre&&!it)return {err:"wjNotStock",n:type};
+    if(!isNew&&!r.pre&&!it&&!skip)return {err:"wjNotStock",n:type};
     const mat=it?it.mat:(r.mat||wIuMat(type)),name=it?it.desc:type;
     const usedMm=piece?0:Math.round(usedN),totalMm=piece?0:Math.round(qty*usedMm);
     const hMm=Math.round(wNum(r.h)||0)||0,wMm=Math.round(wNum(r.w)||0)||0,lMm=Math.round(wNum(r.l)||0)||0;
     const rec={type:name,mat:mat,qty:qty,usedMm:usedMm,totalMm:totalMm,unit:piece?"pcs":"mm",piece:piece,isNew:isNew,pre:r.pre||"",hMm:hMm,wMm:wMm,lMm:lMm,qThou:Math.round(qty*1000),lThou:totalMm,len:totalMm/1000};
     packed.push(rec);
-    if(!isNew&&!r.pre){const k=foldName(name);if(piece)needQ[k]=(needQ[k]||0)+qty;else needL[k]=(needL[k]||0)+totalMm/1000}
+    if(!skip&&!isNew&&!r.pre){const k=foldName(name);if(piece)needQ[k]=(needQ[k]||0)+qty;else needL[k]=(needL[k]||0)+totalMm/1000}
   }
-  for(const rec of packed){
+  if(!skip){for(const rec of packed){
     if(rec.isNew||rec.pre)continue;
     const k=foldName(rec.type),bal=wOn(rec.mat,rec.type);
     if((needQ[k]>0&&needQ[k]-bal.qty>1e-9)||(needL[k]>0&&needL[k]-bal.len>1e-9))return {err:"wjShort"};
-  }
+  }}
   return {ok:true,packed:packed}}
 function wMatPayload(rec){const o={type:rec.type,qty:rec.qty,unit:rec.unit,mat:rec.mat,usedMm:rec.usedMm,totalMm:rec.totalMm,hMm:rec.hMm,wMm:rec.wMm,lMm:rec.lMm};if(rec.piece)o.piece=true;if(rec.isNew)o.new=true;if(rec.pre)o.jobRecord=rec.pre;return o}
 function wDeductBuy(packed,u,at,jobId,pref){let n=0;for(const rec of packed){if(rec.isNew||rec.pre)continue;const kid=(pref||"kout")+n,piece=rec.piece;
@@ -955,7 +1008,7 @@ function wSendInUse(u){
   const qty=wNum(o.qty);if(!(qty>0)||Number.isNaN(qty)){wErr(t("wjNeedBeforeQty"));return}
   const loc=wLocGet();if(!loc)return;
   wBuyKeep();
-  const packed=wPackBuy(o.rows||[]);
+  const packed=wPackBuy(o.rows||[],{skipStock:!take_});
   if(packed.err){wErr(packed.err==="wjNotStock"?t("wjNotStock").replace("%n",packed.n||""):t(packed.err==="wjShort"?"wjShort":"wjNeedIu"));return}
   const mats=packed.packed;
   mats.forEach(m=>{if(m.isNew)wRemember(m.type,m.hMm,m.wMm,m.lMm,m.mat)});
@@ -1017,8 +1070,20 @@ function wSaveLen(u){
   draftClear("wjBarLen");afterSave(true);
 }
 
+function formDraftMaybeApply(screen){
+  const d=typeof formDraftGet==="function"?formDraftGet("work"):null;
+  if(!d||!d.ws||d.ws.screen!==screen)return;
+  if(String(d.ws.jobId||"")!==String(WS.jobId||""))return;
+  if(WS._draftApplied===screen+":"+(WS.jobId||""))return;
+  const empty=screen==="jobform"?!String((WS._typedName||"")).trim():screen==="mat"?!((WS.matRows||[]).some(r=>r.type||r.qty||r.used||r.h)):screen==="inuse"?!WS.iu:true;
+  if(!empty&&screen!=="jobform")return;
+  formDraftLoad(d);WS._draftApplied=screen+":"+(WS.jobId||"");
+}
 function workHTML(u){
   if(!canKind("j","view"))return `<div class="box"><p>${esc(t("noAccess"))}</p></div>`;
+  formDraftReopen();
+  if(WS._draftScreen!==WS.screen){WS._draftApplied=null;WS._draftScreen=WS.screen}
+  formDraftMaybeApply(WS.screen);
   if(WS.screen==="jobform")return wJobForm(u);
   if(WS.screen==="job")return wJobHTML(u);
   if(WS.screen==="mat")return wMatForm(u);
@@ -1272,19 +1337,19 @@ function permTicks(u){
 let openU=null; // Admin users list: which person is open (list form like Purchases)
 function usersHTML(me_){
   const U=users(),lab={pending:t("pend"),active:t("act"),rejected:t("rej"),blocked:t("blk")};
-  const sum=u=>u.admin?"⭐ "+t("admin"):((C.PERMS||[]).filter(p=>can(p.id,u)).map(p=>p.icon+" "+permLab(p)).join(" · ")||"—");
+  const sum=u=>u.admin?(isMain(u)?"🛡️ ":"")+"⭐ "+t("admin"):isDep(u)?"🎖️ "+t("depT"):((C.PERMS||[]).filter(p=>can(p.id,u)).map(p=>p.icon+" "+permLab(p)).join(" · ")||"—");
   const ico={pending:"⏳",active:"🟢",rejected:"⛔",blocked:"🚫"};
   const row=u=>{const o=openU===u.id||u.status==="pending";return `<div class="urow ulr" data-uid="${esc(u.id)}" style="display:block;padding:0;border:0"><button type="button" class="uli" data-open="${esc(u.id)}"><span class="ui">${ico[u.status]||"👤"}</span><span class="ut"><span class="n">${esc(u.name)}</span> <span class="st ${esc(u.status)}">${esc(lab[u.status]||u.status)}</span><small>${esc(sum(u))}</small></span><span class="ch">${o?"⌄":"›"}</span></button>${o?`<div class="uopen"><div class="acts">
-   ${u.status==="pending"?`<button type="button" class="sm" data-ua="approve" data-id="${esc(u.id)}">${esc(t("approve"))}</button>${isMain(u)?"":`<button type="button" class="sm red" data-ud="reject" data-id="${esc(u.id)}">${esc(t("reject"))}</button>`}`:""}
-   ${u.status==="active"&&u.id!==me_.id&&!isMain(u)?`<button type="button" class="sm red" data-ud="block" data-id="${esc(u.id)}">${esc(t("block"))}</button>`:""}
-   ${(u.status==="blocked"||u.status==="rejected")&&!isMain(u)?`<button type="button" class="sm red" data-ud="${u.status==="blocked"?"block":"reject"}" data-id="${esc(u.id)}">${esc(t("dscOld"))}</button>`:""}
-   ${u.status==="active"&&(u.pinH||u.hasPin)&&u.id!==me_.id?`<button type="button" class="sm sec" data-ua="reset" data-id="${esc(u.id)}">${esc(t("resetPin"))}</button>`:""}</div>${permTicks(u)}</div>`:""}</div>`};
+   ${u.status==="pending"?`${isDep(me_)&&NK(u.name)===ADMIN_KEY?"":`<button type="button" class="sm" data-ua="approve" data-id="${esc(u.id)}">${esc(t("approve"))}</button>`}${isMain(u)?"":`<button type="button" class="sm red" data-ud="reject" data-id="${esc(u.id)}">${esc(t("reject"))}</button>`}`:""}
+   ${me_.admin&&u.status==="active"&&u.id!==me_.id&&!isMain(u)?`<button type="button" class="sm red" data-ud="block" data-id="${esc(u.id)}">${esc(t("block"))}</button>`:""}
+   ${me_.admin&&(u.status==="blocked"||u.status==="rejected")&&!isMain(u)?`<button type="button" class="sm red" data-ud="${u.status==="blocked"?"block":"reject"}" data-id="${esc(u.id)}">${esc(t("dscOld"))}</button>`:""}
+   ${me_.admin&&u.status==="active"&&(u.pinH||u.hasPin)&&u.id!==me_.id?`<button type="button" class="sm sec" data-ua="reset" data-id="${esc(u.id)}">${esc(t("resetPin"))}</button>`:""}${depCtl(u,me_)}</div>${me_.admin&&!isDep(u)?permTicks(u):""}</div>`:""}</div>`};
   const pend=U.filter(u=>u.status==="pending"),rest=U.filter(u=>u.status!=="pending").sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   return `<div class="box"><h3>⏳ ${esc(t("pend"))}</h3>${pend.length?pend.map(row).join(""):`<p class="hint">${esc(t("noPend"))}</p>`}</div><div class="box"><h3>👥 ${esc(t("users"))}</h3>${rest.map(row).join("")}</div>`;
 }
 /* VER 7 (Johan 31 Oct 2026): Block / Reject = DISCARD. The user record is taken off the phone and the Sheet (server checks Admin token,
    never the signed-in Admin, never the last Admin) and its old PIN/token stop working. The person may send a fresh request later (→ Pending). */
-function discardWhy(u){if(isMain(u))return "dscMain";const m=me();if(!m||!m.admin)return "dscTok";if(u.id===m.id)return "dscSelf";
+function discardWhy(u){if(isMain(u))return "dscMain";const m=me();if(!m||!(m.admin||(isDep(m)&&u.status==="pending"&&!u.admin)))return m&&isDep(m)?"depNo":"dscTok";if(u.id===m.id)return "dscSelf";
   if(u.admin&&!users().some(x=>x.id!==u.id&&x.admin&&x.status==="active"))return "dscLast";if(!canFix())return "dscTok";return ""}
 /* Main Admin = an APPROVED Admin whose name key is ADMIN_ALIASES[0] (jakirsten) or any ADMIN_ALIASES name: never removed, blocked, demoted or renamed away
    (Reset PIN still allowed). A pending request using an alias is NOT protected, so it can still be rejected. */
@@ -1313,23 +1378,28 @@ function bindUsers(){
     const u=Object.assign({},users().find(x=>x.id===b.dataset.pu));if(!u.id||u.admin)return;
     const s=new Set(permsOf(u));if(b.checked)s.add(b.dataset.pp);else s.delete(b.dataset.pp);
     u.perms=(C.PERMS||[]).map(p=>p.id).filter(id=>s.has(id));put("u",u.id,u);render()});
+  document.querySelectorAll("[data-dep]").forEach(b=>b.onclick=()=>{setDeputy(b.dataset.dep,b.dataset.on==="1");render()});
 }
-function settingsHTML(u){
+function syncHTML(u){
   const lo=+(L.get("lastOk")||0);
-  return `<div class="box"><h3>🌐 ${esc(t("lang"))}</h3>${langBtns()}</div>
-  <div class="box"><h3>🔄 ${esc(t("sync"))}</h3><p class="hint" id="sLine"></p><p class="hint">${esc(t("last"))}: ${lo?esc(new Date(lo).toLocaleDateString(dLoc(),{day:"numeric",month:"short",year:"numeric"})+" "+hm(new Date(lo))):"—"}</p><button type="button" id="hSync">${esc(t("syncNow"))}</button>
+  return `<div class="box" id="syncScrBox"><h3>🔄 ${esc(t("sync"))}</h3><p class="hint" id="sLine"></p><p class="hint">${esc(t("last"))}: ${lo?esc(new Date(lo).toLocaleDateString(dLoc(),{day:"numeric",month:"short",year:"numeric"})+" "+hm(new Date(lo))):"—"}</p><button type="button" id="hSync">${esc(t("syncNow"))}</button>
   ${u.admin?`<label class="hint">${esc(t("syncUrl"))}</label><div class="pw"><input id="sUrl" class="msk" type="text" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" name="${C.APP_ID}-su" value="${esc(sUrl())}"><button type="button" class="eye" data-eye="sUrl">👁</button></div>
   <label class="hint">${esc(t("syncCode"))}</label><div class="pw"><input id="sCode" class="msk" type="text" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" name="${C.APP_ID}-sc" value="${esc(sCode())}"><button type="button" class="eye" data-eye="sCode">👁</button></div>
-  <button type="button" class="sec" id="sSave">${esc(t("save"))}</button>`:""}</div>
-  <div class="box"><h3>ℹ️ ${esc(t("ver"))} ${C.VER}</h3><button type="button" class="sec" id="uChk">${esc(t("updChk"))}</button><p class="hint" id="uMsg"></p></div>
-  <div class="box"><button type="button" class="sec" id="hShare">📤 ${esc(t("share"))}</button>${insHTML()}<button type="button" class="sec loBand" id="sOut">${esc(t("logout"))}</button><button type="button" class="sec" id="sWipe">${esc(t("wipe"))}</button></div>`;
+  <button type="button" class="sec" id="sSave">${esc(t("save"))}</button>`:""}</div>`;
+}
+function settingsHTML(u){
+  return `<div class="box"><h3>🌐 ${esc(t("lang"))}</h3>${langBtns()}</div>
+  <div class="box" id="syncBox"><button type="button" id="hOpenSync">🔄 ${esc(t("sync"))}</button></div>
+  <div class="box"><h3>ℹ️ ${esc(t("ver"))} ${esc(verLabel())}</h3><button type="button" class="sec" id="uChk">${esc(t("updChk"))}</button><p class="hint" id="uMsg"></p></div>
+  <div class="box" id="shareBox"><button type="button" id="hShare">📤 ${esc(t("share"))}</button></div>
+  <div class="box">${insHTML()}<button type="button" class="sec loBand" id="sOut">${esc(t("logout"))}</button><button type="button" class="sec" id="sWipe">${esc(t("wipe"))}</button></div>`;
 }
 function bindMain(u){
   {const hl=$("hLang");if(hl)hl.onchange=()=>{lang=hl.value;L.set("lang",lang);render()}}
   bindCommon();
-  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;shareQr=0;syncScr=0;render()});
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on("hSync",()=>syncNow());on("hShare",shareModal);
+  on("hSync",()=>syncNow());on("hOpenSync",openSyncScr);on("hShare",openShareQr);on("hWa",shareViaWhatsApp);if(shareQr)drawShareQr();
   on("sSave",()=>{relogNo=0;L.set("syurl",$("sUrl").value.trim());L.set("sycode",$("sCode").value.trim());L.del("since");syncNow().then(render)});
   on("uChk",()=>checkUpdate(true));
   on("sOut",logout);on("hOut",logout);on("sWipe",wipe);
@@ -1426,14 +1496,70 @@ function insHTML(){if(standalone())return "";if(bip)return `<button type="button
 function bindIns(){document.querySelectorAll(".insB").forEach(b=>b.onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;render()})}
 
 /* ---------------- Share app + QR ---------------- */
+/* Share app + Sync screens (base VER 16, same as the other live TMC apps).
+   Settings has one big Share app button and one big Sync button.
+   Share opens a screen: grey Back, QR already showing (Workshop logo in the middle),
+   scan line + link, then Send on WhatsApp.
+   The link is always THIS app's own address (location), never a hard-coded URL or another app.
+   QR is drawn by the bundled shared/qr.js — works offline, no CDN. */
+let shareQr=0,syncScr=0;
+function appShareUrl(){try{return new URL("./",location.href).href}catch(e){return String(location.href||"").split("#")[0]}}
+function shareText(){return t("shareMsg")+" "+appShareUrl()}
+function shareCopy(text){try{navigator.clipboard.writeText(text).then(()=>toast(t("copied")))}catch(e){toast(text)}}
+function shareSheet(url,text){
+  if(navigator.share)return navigator.share({title:C.NAME,text:t("shareMsg"),url:url}).catch(e=>{if(!e||e.name!=="AbortError")shareCopy(text)});
+  shareCopy(text);
+}
+function shareViaWhatsApp(){
+  const url=appShareUrl(),text=shareText(),wa="whatsapp://send?text="+encodeURIComponent(text);
+  window.TMC._lastShare={type:"whatsapp",href:wa,url:url,text:text};
+  if(typeof window.TMC._waOpen==="function"){if(window.TMC._waOpen(wa,text,url))return;shareSheet(url,text);return}
+  let left=false;
+  const mark=()=>{if(document.hidden)left=true};
+  document.addEventListener("visibilitychange",mark);
+  try{const a=document.createElement("a");a.href=wa;a.rel="noopener";a.style.display="none";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  setTimeout(()=>{document.removeEventListener("visibilitychange",mark);if(!left&&!document.hidden)shareSheet(url,text)},900);
+}
+function shareQrHTML(){
+  const url=appShareUrl();
+  return `<div class="box" id="shareQrBox"><canvas id="shareQrCv" class="qrCv" width="280" height="280" aria-label="QR"></canvas><p class="hint">${esc(t("shareH"))}</p><p id="shareQrUrl" style="word-break:break-all"><b>${esc(url)}</b></p><button type="button" id="hWa">${esc(t("shareWa"))}</button></div>`;
+}
+function drawShareQrLogo(cv){
+  if(!cv||!cv.getContext)return;
+  const src="icons/icon-192.png",img=new Image();
+  img.onload=()=>{
+    const ctx=cv.getContext("2d"),w=cv.width,h=cv.height,pad=Math.round(Math.min(w,h)*0.20);
+    if(!w||!h||pad<8)return;
+    const x=(w-pad)/2,y=(h-pad)/2,r=Math.max(4,Math.round(pad*0.16));
+    ctx.fillStyle="#fff";
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.arcTo(x+pad,y,x+pad,y+pad,r);ctx.arcTo(x+pad,y+pad,x,y+pad,r);ctx.arcTo(x,y+pad,x,y,r);ctx.arcTo(x,y,x+pad,y,r);
+    ctx.closePath();ctx.fill();
+    const logo=Math.round(pad*0.82);
+    ctx.drawImage(img,(w-logo)/2,(h-logo)/2,logo,logo);
+  };
+  img.onerror=()=>{};
+  img.src=src;
+}
+function drawShareQr(){
+  const cv=$("shareQrCv"),url=appShareUrl(),out=$("shareQrUrl");
+  if(out)out.querySelector("b")&& (out.querySelector("b").textContent=url);
+  if(!cv)return;
+  if(window.TMCQR&&typeof TMCQR.draw==="function"){TMCQR.draw(cv,url);drawShareQrLogo(cv);return}
+  cv.style.display="none";
+}
+function openShareQr(){shareQr=1;syncScr=0;render();scrollTo(0,0)}
+function openSyncScr(){syncScr=1;shareQr=0;render();scrollTo(0,0)}
+window.TMC.appShareUrl=appShareUrl;window.TMC.shareViaWhatsApp=shareViaWhatsApp;window.TMC.openShareQr=openShareQr;window.TMC.openSyncScr=openSyncScr;
 function shareModal(){
-  const url=C.SHARE_URL||new URL("./",location.href).href;
+  const url=appShareUrl();
   const m=document.createElement("div");m.className="modal";
-  m.innerHTML=`<div class="card"><h2>📤 ${esc(t("share"))}</h2>${C.SHARE_URL?`<img class="qr" src="icons/qr.png" alt="QR">`:""}<p class="hint">${esc(t("shareH"))}</p><p style="word-break:break-all"><b>${esc(url)}</b></p>
+  m.innerHTML=`<div class="card"><h2>📤 ${esc(t("share"))}</h2><canvas id="shQr" class="qrCv" width="240" height="240" aria-label="QR"></canvas><p class="hint">${esc(t("shareH"))}</p><p style="word-break:break-all"><b>${esc(url)}</b></p>
   ${navigator.share?`<button type="button" id="shS">${esc(t("shareB"))}</button>`:""}<button type="button" class="sec" id="shC">${esc(t("copy"))}</button><button type="button" class="sec" id="shX">${esc(t("close"))}</button></div>`;
   document.body.appendChild(m);
+  if(window.TMCQR&&$("shQr")){TMCQR.draw($("shQr"),url);drawShareQrLogo($("shQr"))}
   const x=()=>m.remove();$("shX").onclick=x;m.onclick=e=>{if(e.target===m)x()};
-  if($("shS"))$("shS").onclick=()=>navigator.share({title:C.NAME,url:url}).catch(()=>{});
+  if($("shS"))$("shS").onclick=()=>navigator.share({title:C.NAME,text:t("shareMsg"),url:url}).catch(()=>{});
   $("shC").onclick=()=>{try{navigator.clipboard.writeText(url).then(()=>{$("shC").textContent=t("copied")})}catch(e){}};
 }
 
@@ -1447,6 +1573,9 @@ if(T.af)Object.assign(T.af,{navBack:"← Terug",navLeave:"Gaan weg sonder om te 
 if(T.ar)Object.assign(T.ar,{navBack:"← رجوع",navLeave:"خروج بدون حفظ؟",navYes:"نعم",navNo:"لا"});
 const NAV={st:[],last:"",up:0,skip:0,pass:0,sticky:0,saved:0,keys:[],sets:[],ups:[],sel:[],dirty:[],clear:[]};
 NAV.ups.push(()=>{if(tab==="reports"&&typeof rp!=="undefined"&&rp.id&&REPORTS.length>1){rp.id=null;return true}return false});
+NAV.ups.push(()=>{if(shareQr){shareQr=0;return true}if(syncScr){syncScr=0;return true}return false});
+NAV.keys.push(o=>{if(shareQr)o.qr=1;if(syncScr)o.sy=1;return o});
+NAV.sets.push(o=>{shareQr=o.qr?1:0;syncScr=o.sy?1:0});
 function navKey(){let o={t:tab};NAV.keys.forEach(f=>{o=f(o)||o});return JSON.stringify(o)}
 function navTyped(){return [...document.querySelectorAll("#view input,#view textarea")].some(el=>{const ty=(el.type||"").toLowerCase();if(el.disabled||el.readOnly||/^(button|submit|reset|hidden|checkbox|radio|range|color)$/.test(ty))return false;if(ty==="file")return !!(el.files&&el.files.length);const v=(el.value||"").trim();if(!v)return false;return /^(date|time|datetime-local|month|week)$/.test(ty)?el.value!==el.defaultValue:true})}
 function navDirty(){return NAV.dirty.some(f=>{try{return !!f()}catch(e){return false}})||((!!formDirty||!!NAV.sticky)&&navTyped())}
@@ -1460,9 +1589,50 @@ function navAsk(yes){
   m.innerHTML=`<div class="card"><h2>${esc(t("navLeave"))}</h2><button type="button" class="red" id="navYes">${esc(t("navYes"))}</button><button type="button" class="sec" id="navNo">${esc(t("navNo"))}</button></div>`;
   document.body.appendChild(m);$("navNo").onclick=()=>m.remove();$("navYes").onclick=()=>{m.remove();yes()};
 }
-function navClear(){const u=me();if(u)document.querySelectorAll("#view [data-draft]").forEach(el=>L.del(dKey(u,el.dataset.draft)));NAV.clear.forEach(f=>{try{f()}catch(e){}});formDirty=0;NAV.sticky=0}
-document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest(".navBack");if(!b)return;if(NAV.pass||!navDirty()){NAV.up=1;return}
-  e.preventDefault();e.stopImmediatePropagation();navAsk(()=>{navClear();NAV.pass=1;try{b.click()}finally{NAV.pass=0}})},true);
+function formDraftKey(k){const u=me();return u?dKey(u,"formDraft_"+k):""}
+function formDraftGet(k){const key=formDraftKey(k);return key?L.j(key,null):null}
+function formDraftSet(k,v){const key=formDraftKey(k);if(key)L.sj(key,v)}
+function formDraftDrop(k){const key=formDraftKey(k);if(key)L.del(key);if(WS){WS._draftFields=null}}
+function formDraftable(){return tab==="work"&&["jobform","mat","inuse","cut","before","addstock","setstock","ready","photo","stocklen"].indexOf(WS.screen)>=0}
+function formDraftKeep(){
+  if(!formDraftable())return;
+  try{if(typeof wBuyKeep==="function")wBuyKeep()}catch(e){}
+  try{if(typeof wIuKeep==="function")wIuKeep()}catch(e){}
+  const fields={};
+  document.querySelectorAll("#view input[id],#view textarea[id],#view select[id]").forEach(el=>{
+    const ty=(el.type||"").toLowerCase();if(ty==="file"||ty==="password"||ty==="hidden")return;
+    fields[el.id]=(ty==="checkbox"||ty==="radio")?!!el.checked:el.value;
+  });
+  const keys=["screen","jobId","type","flt","mat","matRows","iu","cutRows","cutItem","cutUnits","cutSize","cutDesc","addType","addUnit","setDesc","setMat","faFrom","faEdit","iuPhoto"];
+  const ws={};keys.forEach(k=>{if(WS[k]!==undefined)ws[k]=WS[k]});
+  try{JSON.stringify(ws)}catch(e){delete ws.iuPhoto}
+  try{formDraftSet("work",{at:Date.now(),fields:fields,ws:ws})}catch(e){}
+}
+function formDraftLoad(d){if(!d||!d.ws)return;Object.keys(d.ws).forEach(k=>{WS[k]=d.ws[k]});WS._draftFields=d.fields||null}
+let formDraftBoot=1;
+function formDraftReopen(){
+  if(!formDraftBoot)return;formDraftBoot=0;
+  if(WS.screen&&WS.screen!=="list")return;
+  const d=formDraftGet("work");if(!d||!d.ws||!d.ws.screen||d.ws.screen==="list")return;
+  formDraftLoad(d);
+}
+function formDraftFill(){
+  const f=WS&&WS._draftFields;if(!f)return;
+  Object.keys(f).forEach(id=>{const el=$(id);if(!el)return;const ty=(el.type||"").toLowerCase();if(ty==="checkbox"||ty==="radio")el.checked=!!f[id];else if(ty!=="file")el.value=f[id]});
+  WS._draftFields=null;
+}
+window.TMC.formDraftGet=formDraftGet;window.TMC.formDraftDrop=formDraftDrop;window.TMC.formDraftKeep=formDraftKeep;window.TMC.formDraftable=formDraftable;
+function navClear(){const u=me();if(u)document.querySelectorAll("#view [data-draft]").forEach(el=>L.del(dKey(u,el.dataset.draft)));formDraftDrop("work");NAV.clear.forEach(f=>{try{f()}catch(e){}});formDirty=0;NAV.sticky=0}
+document.addEventListener("click",e=>{
+  const b=e.target&&e.target.closest&&e.target.closest(".navBack");
+  const tb=e.target&&e.target.closest&&e.target.closest("nav.tabs [data-tab]");
+  if(!b&&!tb)return;
+  if(NAV.pass){if(b)NAV.up=1;return}
+  if(navDirty()&&typeof formDraftable==="function"&&formDraftable()){formDraftKeep();if(b)NAV.up=1;return}
+  if(!b)return;
+  if(!navDirty()){NAV.up=1;return}
+  e.preventDefault();e.stopImmediatePropagation();navAsk(()=>{navClear();NAV.pass=1;try{b.click()}finally{NAV.pass=0}})
+},true);
 function navAfter(){
   const V=$("view");if(!V||!me())return;
   const k=navKey();
@@ -1475,7 +1645,7 @@ function navAfter(){
   else{V.insertAdjacentHTML("afterbegin",`<button type="button" class="navBack" id="navBack">${esc(t("navBack"))}</button>`);$("navBack").onclick=navGoBack}
 }
 /* typing stays "unsaved" across redraws of the SAME screen (e.g. a pick that redraws the form) until a save or a screen change */
-{const r0=render;render=function(){const was=formDirty,k0=NAV.last;r0.apply(this,arguments);navAfter();if(NAV.last!==k0||NAV.saved)NAV.sticky=0;else if(was)NAV.sticky=1;NAV.saved=0};window.TMC.render=render}
+{const r0=render;render=function(){const was=formDirty,k0=NAV.last;r0.apply(this,arguments);navAfter();if(typeof formDraftFill==="function")formDraftFill();if(NAV.last!==k0||NAV.saved)NAV.sticky=0;else if(was)NAV.sticky=1;NAV.saved=0};window.TMC.render=render}
 {const p0=put;put=function(){NAV.sticky=0;NAV.saved=1;return p0.apply(this,arguments)}}
 {const m0=remove;remove=function(){NAV.sticky=0;NAV.saved=1;return m0.apply(this,arguments)}}
 /* VER 12 SAVE-CLOSE (Johan, 5 Nov 2026): after a SUCCESSFUL Save, close the form and
@@ -1483,7 +1653,7 @@ function navAfter(){
    what was typed. Offline saves that are queued on the phone (put wrote + dirty) count as
    success. Apps: after put(...)!==false call TMC.afterSave(true) instead of render(); on
    validation fail just return (stay). Do not auto-go-back from put itself — only form Saves. */
-function afterSave(ok){if(ok===false)return false;navClear();NAV.saved=1;navGoBack();return true}
+function afterSave(ok){if(ok===false)return false;formDraftDrop("work");navClear();NAV.saved=1;navGoBack();return true}
 window.TMC.nav=NAV;window.TMC.navBack=navGoBack;window.TMC.navDirty=navDirty;window.TMC.afterSave=afterSave;
 /* VER 10 BACK END + VER 12 SAVE-CLOSE */
 render();

@@ -6,6 +6,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,urllib.request
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P=F=0
 def ok(c,m):
@@ -38,7 +39,7 @@ class Q(SimpleHTTPRequestHandler):
 srv=ThreadingHTTPServer(('127.0.0.1',WP),partial(Q,directory=TMP));threading.Thread(target=srv.serve_forever,daemon=True).start()
 SHOP='http://127.0.0.1:%d/shop/'%WP
 def name(pg,n):
-    pg.fill('#fName',n);pg.click('#fName2')
+    fill_join(pg,n)
 def setpin(pg,p):
     pg.fill('#fPin',p);pg.fill('#fPin2',p);pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
 def pin(pg,p):
@@ -182,6 +183,18 @@ try:
     ok(fa3 and [(m['type'],m['qty'],m['unit'],m.get('usedMm'),m.get('jobRecord','')) for m in fa3['materials']]==[('Square tubing 40×40',2,'mm',3000,'m1794300000101'),('Rope 10 mm',1,'mm',4000,'m1794300000102'),('Square tubing 40×40',1,'mm',1000,'')] and fa3['suggestedPerson']=='Cliff','queued item carries pre-filled + added materials %s'%(fa3 or {}).get('materials'))
     oldk=[k for k in json.loads(ks(pg)) if k['id'] in {x['id'] for x in json.loads(K2)}]
     ok(jobs(pg)==J2 and ms(pg)==M2 and json.dumps(sorted(oldk,key=lambda k:k['id']))==json.dumps(sorted(json.loads(K2),key=lambda k:k['id'])),'job records, v4 steel/rope records and old stock records unchanged')
+    # Alex Bed: Already built + Flat Rope (not in Workshop stock) must still send; nothing deducted
+    open_job(pg,'j1794300000003');pg.click('#wjInUse');pg.wait_for_timeout(200)
+    root=buy_row(pg,0);root.locator('.wjBuyName').click();root.locator('.wjBuyName').fill('Flat Rope');pg.wait_for_timeout(150)
+    pg.locator('body').click(position={'x':10,'y':10});pg.wait_for_timeout(100)
+    fill_buy(pg,0,qty=1,used='2000');pg.fill('#wjIu_size','1 m');pickloc(pg)
+    err0=pg.locator('#wjErr').inner_text() if pg.locator('#wjErr').count() else ''
+    pg.click('#wjSendIu');pg.wait_for_timeout(400)
+    faR=pg.evaluate("()=>TMC.all('fa').find(f=>f.jobId==='j1794300000003')")
+    err1=(pg.locator('#wjErr').inner_text() if pg.locator('#wjErr').count() else '')
+    ok(faR and faR.get('builtBefore')==1 and faR.get('tookStock')==0 and not (err1 or '').strip(),'old job with Flat Rope not in stock still sends to Assets, no stock error %s %s'%(err1,faR))
+    ok(faR and any(m.get('type')=='Flat Rope' for m in (faR.get('materials') or [])),'queued item carries Flat Rope %s'%(faR or {}).get('materials'))
+    ok(ks(pg)==K2,'Flat Rope old job: no stock record added or changed')
     # repair jobs never get the button
     pg.evaluate("()=>TMC.put('j','jrep',{id:'jrep',name:'Fix gate',type:'repair',by:'JA Kirsten',at:new Date().toISOString()})")
     open_job(pg,'jrep')

@@ -11,6 +11,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,time,urllib.re
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1]);P=F=0
 def ok(c,m):
     global P,F
@@ -40,7 +41,7 @@ try:
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('http://127.0.0.1:%d/app/'%WP);pg.wait_for_selector('#fName')
-    pg.fill('#fName','Johan Kirsten');pg.click('#fName2');pg.wait_for_selector('#fPin2',timeout=15000)
+    fill_join(pg,'Johan Kirsten');pg.wait_for_selector('#fPin2',timeout=15000)
     pg.fill('#fPin','2468');pg.fill('#fPin2','2468');pg.click('#fSet');pg.wait_for_selector('header',timeout=8000);synced(pg)
     ok(pg.locator('#view .navBack').count()==0,'Home has NO Back button')
     T=[x for x in tabs(pg) if x!='home'];ok(len(T)>=3,'non-Home tabs found: %s'%T)
@@ -90,21 +91,26 @@ try:
         elif pg.locator('#wjNew').count():
             pg.click('#wjNew');pg.wait_for_timeout(250)
             pg.fill('#wjName','half typed note');pg.click('#view .navBack');pg.wait_for_timeout(200)
-            ok(pg.locator('#navAsk').count()==1 and pg.inner_text('#navAsk h2')==pg.evaluate("TMC.t('navLeave')") and pg.locator('#navYes').count()==1 and pg.locator('#navNo').count()==1,'unsaved job form → "Leave without saving?" Yes / No')
-            pg.click('#navNo');pg.wait_for_timeout(200);ok(pg.locator('#wjForm').count()==1 and pg.input_value('#wjName')=='half typed note' and pg.locator('#navAsk').count()==0,'No → stays, typing kept')
-            pg.click('#view .navBack');pg.wait_for_timeout(200);pg.click('#navYes');pg.wait_for_timeout(250)
-            ok(pg.locator('#wjList').count()==1 and pg.locator('#wjName').count()==0,'Yes → leaves the form for the job list')
+            ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'unsaved job form → kept as draft, no Leave ask, back to the job list')
+            pg.click('#wjNew');pg.wait_for_timeout(250)
+            ok(pg.locator('#wjName').count()==1 and pg.input_value('#wjName')=='half typed note','reopening New job restores the half-done draft')
+            pg.click('#view .navBack');pg.wait_for_timeout(200)
+            ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'Back again still leaves without asking')
             pg.click('#view .navBack');pg.wait_for_timeout(200);ok(cur(pg)=='home','job list Back → Home')
-            pg.click('nav [data-tab=work]');pg.wait_for_timeout(250);pg.click('#wjNew');pg.wait_for_timeout(200)
-            ok(pg.input_value('#wjName')=='','Yes → the draft is discarded')
-            pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'clean form → no question')
+            pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+            # discard is after Save, or an explicit drop; a cleared form does not keep a draft
+            pg.click('#wjNew');pg.wait_for_timeout(200)
+            pg.evaluate("TMC.formDraftDrop('work')");pg.fill('#wjName','x');pg.fill('#wjName','')
+            pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'typed then cleared (nothing left) → no question')
             pg.click('#wjNew');pg.wait_for_timeout(200);pg.fill('#wjName','typed then redraw');pg.evaluate("TMC.render()");pg.wait_for_timeout(200)
-            pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==1,'typed, then the same screen redraws → Back still asks');pg.click('#navNo');pg.wait_for_timeout(150)
-            pg.fill('#wjName','x');pg.fill('#wjName','');pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'typed then cleared (nothing left) → no question')
+            pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'typed, then the same screen redraws → draft kept, no Leave ask')
             pg.click('#wjNew');pg.wait_for_timeout(200)
             if pg.locator('#wjSave').count():
                 pg.fill('#wjName','saved note');pg.click('#wjSave');pg.wait_for_timeout(400)
                 ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1 and 'saved note' in pg.inner_text('#wjList'),'after Save → previous screen (no Leave ask)')
+            pg.click('#wjNew');pg.wait_for_timeout(200)
+            ok(pg.locator('#wjName').count()==1 and pg.input_value('#wjName')=='','after Save the draft is dropped')
+            pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'clean form → no question')
         else:print('  SKIP no #exTxt on work')
     # labels
     L=pg.evaluate("Object.keys(TMC.T)");lab={l:pg.evaluate("TMC.T[%r].navBack"%l) for l in L}

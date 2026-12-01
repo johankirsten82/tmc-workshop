@@ -4,6 +4,7 @@ import json,os,re,shutil,socket,subprocess,tempfile,threading
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(__file__).rsplit('/tests/',1)[0]
 OUT=os.path.join(APP,'screenshots','v5final')
 os.makedirs(OUT,exist_ok=True)
@@ -68,7 +69,7 @@ try:
         ctx=b.new_context(viewport={'width':360,'height':780},device_scale_factor=3,is_mobile=True,has_touch=True,locale='en-US')
         ctx.on('dialog',lambda d:d.accept())
         pg=ctx.new_page();pg.goto(URL);pg.wait_for_selector('#langSel')
-        pg.fill('#fName','Johan Kirsten');pg.click('#fName2');pg.wait_for_selector('#fPin2')
+        fill_join(pg,'Johan Kirsten');pg.wait_for_selector('#fPin2')
         pg.fill('#fPin','2468');pg.fill('#fPin2','2468');pg.click('#fSet');pg.wait_for_selector('header')
         pg.evaluate('TMC.syncNow()');pg.wait_for_timeout(600)
         pg.evaluate("""names=>{const at=new Date().toISOString();

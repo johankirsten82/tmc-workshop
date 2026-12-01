@@ -6,6 +6,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,urllib.request
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P=F=0
 def ok(c,m):
@@ -40,7 +41,7 @@ SHOP='http://127.0.0.1:%d/shop/'%WP
 def gasget(path):
     return json.loads(urllib.request.urlopen('http://127.0.0.1:%d%s'%(GP,path),timeout=10).read() or b'{}')
 def name(pg,n):
-    pg.fill('#fName',n);pg.click('#fName2')
+    fill_join(pg,n)
 def setpin(pg,p):
     pg.fill('#fPin',p);pg.fill('#fPin2',p);pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
 def pin(pg,p):
@@ -97,7 +98,7 @@ try:
       TMC.put('k','kin-rope',{id:'kin-rope',ref:'',dir:'in',mat:'rope',desc:'Rope 10 mm',qty:0,len:20,unit:'m',qThou:0,lThou:20000,at:at,by:'JA Kirsten',jobId:'',sourceApp:'admin',note:''});
       jobs.forEach(j=>TMC.put('j',j.id,j))}""",JOBS)
     synced(pg)
-    g=ctx().new_page();g.goto(SHOP);g.wait_for_selector('#fName');name(g,'Pieter');g.wait_for_timeout(500)
+    g=ctx().new_page();g.goto(SHOP);g.wait_for_selector('#fName');name(g,'Pieter Staff');g.wait_for_timeout(500)
     synced(pg);pg.click('nav [data-tab=users]');pg.wait_for_timeout(400)
     row=pg.locator('.ulr',has_text='Pieter')
     if row.locator('.uopen').count()==0:row.locator('.uli').click();pg.wait_for_timeout(200)

@@ -1,9 +1,13 @@
-<!-- TMC-SIGNIN v1 — shared sign-in block. Put signin.css in <style>.
-     Fill in: {COLOR} {COLOR_DARK} {LOGO} {APP_NAME} {LANG_ID} {NAME_ID} {ERR_ID} {GO_ID}
-     Text (EN/FR/AR/AF):  placeholder  Type your name / Écrivez votre nom / Tik jou naam
-                       button       Continue / Continuer / Gaan aan
-                       ncBox        <b>🔴 Not connected</b><span>The app cannot reach the Sheet. Your work is kept on this phone and sent when it connects.</span><button>🔄 Try again</button>
-     NO other text: no welcome line, no label, no hint. Keep the app's own ids/JS. -->
+<!-- TMC-SIGNIN v2 — shared sign-in block (VER 17: Name + Surname). Put signin.css in <style>.
+     Fill in: {COLOR} {COLOR_DARK} {LOGO} {APP_NAME} {LANG_ID} {NAME_ID} {SUR_ID} {ERR_ID} {GO_ID}
+     Labels/placeholders (EN/FR/AR/AF):
+       Name / Prénom / الاسم / Naam
+         Type your name / Écrivez votre prénom / اكتب اسمك / Tik jou naam
+       Surname / Nom / اسم العائلة / Van
+         Type your surname / Écrivez votre nom / اكتب اسم العائلة / Tik jou van
+       button  Continue / Continuer / متابعة / Gaan aan
+       ncBox   <b>🔴 Not connected</b><span>The app cannot reach the Sheet. Your work is kept on this phone and sent when it connects.</span><button>🔄 Try again</button>
+     Both boxes are required for a new join request. Keep the app's own ids/JS. -->
 <div class="full tmcS" style="--tmcS-c:{COLOR};--tmcS-cd:{COLOR_DARK}">
   <div class="signin">
     <div class="card">
@@ -12,7 +16,10 @@
       <select id="{LANG_ID}" class="tmcS-lang" aria-label="Language">
         <option value="en">🌐 English</option><option value="fr">🌐 Français</option><option value="ar">🌐 العربية</option><option value="af">🌐 Afrikaans</option>
       </select>
-      <input id="{NAME_ID}" class="tmcS-name" type="text" placeholder="Type your name" autocomplete="off" spellcheck="true">
+      <label class="tmcS-lab" for="{NAME_ID}">Name</label>
+      <input id="{NAME_ID}" class="tmcS-name" type="text" placeholder="Type your name" autocomplete="off" spellcheck="true" autocapitalize="words">
+      <label class="tmcS-lab" for="{SUR_ID}">Surname</label>
+      <input id="{SUR_ID}" class="tmcS-name tmcS-sur" type="text" placeholder="Type your surname" autocomplete="off" spellcheck="true" autocapitalize="words">
       <p id="{ERR_ID}" class="tmcS-err" style="display:none"></p>
       <button type="button" id="{GO_ID}" class="tmcS-go">Continue</button>
     </div>

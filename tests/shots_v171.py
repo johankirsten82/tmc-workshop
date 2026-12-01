@@ -9,6 +9,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def free():
     s=socket.socket();s.bind(('127.0.0.1',0));p=s.getsockname()[1];s.close();return p
@@ -52,7 +53,7 @@ try:
     c=b.new_context(viewport={'width':360,'height':780},device_scale_factor=3,is_mobile=True,has_touch=True)
     c.on('dialog',lambda d:d.accept())
     pg=c.new_page();pg.goto(SHOP);pg.wait_for_selector('#langSel')
-    pg.fill('#fName','Johan Kirsten');pg.click('#fName2');pg.wait_for_selector('#fPin2')
+    fill_join(pg,'Johan Kirsten');pg.wait_for_selector('#fPin2')
     pg.fill('#fPin','2468');pg.fill('#fPin2','2468');pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
     # empty Workshop stock; the item was typed earlier and kept (synced m record)
     pg.evaluate("""item=>{const at=new Date().toISOString();

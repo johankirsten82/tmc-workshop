@@ -10,7 +10,7 @@ from PIL import Image,ImageFilter,ImageChops,ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__));BASE=os.path.dirname(HERE)
 CHROME=next((p for p in ["/usr/bin/google-chrome","/usr/bin/chromium","/usr/bin/chromium-browser"] if os.path.exists(p)),None)
 PARTS=[("card",".tmcS .signin>.card"),("logo",".tmcS .tmcS-logo"),("title",".tmcS .tmcS-t"),("language",".tmcS .tmcS-lang"),
-       ("name box",".tmcS .tmcS-name"),("Continue",".tmcS .tmcS-go"),("Not connected box",".tmcS .ncBox"),("Try again",".tmcS .ncBox button")]
+       ("name box",".tmcS #fName"),("surname box",".tmcS #fSur"),("Continue",".tmcS .tmcS-go"),("Not connected box",".tmcS .ncBox"),("Try again",".tmcS .ncBox button")]
 TOL=2
 def serve(d):
     class Q(http.server.SimpleHTTPRequestHandler):

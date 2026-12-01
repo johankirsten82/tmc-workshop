@@ -8,6 +8,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,time,base64,ur
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P=F=0
 def ok(c,m):
@@ -50,7 +51,7 @@ def users(port):
             out.append(d)
     return out
 def name(pg,n):
-    pg.fill('#fName',n);pg.click('#fName2')
+    fill_join(pg,n)
     pg.wait_for_function("!document.querySelector('.card') || !!document.querySelector('#fPin,#fCheck,#fOther')",timeout=15000)
     pg.wait_for_timeout(300)
 def setpin(pg,pin):
@@ -193,7 +194,7 @@ try:
     open_job(w,'EXAMPLE Gate frame')
     ok('16.75 m' in w.inner_text('#wjTot') and w.locator('.wjRow').count()>=4,'wiped phone pulled the steel and rope back')
     z=ctx();g=z.new_page();g.goto(SHOP);g.wait_for_selector('#fName')
-    name(g,'Johan');ok('approval' in (g.inner_text('.card') or '').lower(),'Johan alone is not the Admin alias')
+    name(g,'Johan Staff');ok('approval' in (g.inner_text('.card') or '').lower(),'Johan Staff is not the Admin alias and waits for approval')
     # staff can add a rope length, cannot fix the job
     synced(pg);pg.click('nav [data-tab=users]');pg.wait_for_timeout(400)
     pg.locator('.ulr',has_text='Johan').locator('[data-ua=approve]').click();pg.wait_for_timeout(800)

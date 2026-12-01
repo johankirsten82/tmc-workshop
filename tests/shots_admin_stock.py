@@ -4,6 +4,7 @@ import json, os, re, shutil, socket, subprocess, tempfile, threading, urllib.req
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP = os.path.abspath(__file__).rsplit('/tests/', 1)[0]
 OUT = os.path.join(APP, 'screenshots')
 os.makedirs(OUT, exist_ok=True)
@@ -35,7 +36,7 @@ try:
         c.on('dialog', lambda d: d.accept())
         pg = c.new_page()
         pg.goto('http://127.0.0.1:%d/' % WP)
-        pg.fill('#fName', 'Johan Kirsten'); pg.click('#fName2'); pg.wait_for_selector('#fPin2')
+        fill_join(pg,'Johan Kirsten'); pg.wait_for_selector('#fPin2')
         pg.fill('#fPin', '2468'); pg.fill('#fPin2', '2468'); pg.click('#fSet'); pg.wait_for_selector('header')
         pg.evaluate('TMC.syncNow()'); pg.wait_for_timeout(800)
         pg.click('nav [data-tab=work]'); pg.wait_for_timeout(300)
@@ -61,7 +62,7 @@ try:
         st.on('dialog', lambda d: d.accept())
         g = st.new_page()
         g.goto('http://127.0.0.1:%d/' % WP)
-        g.fill('#fName', 'Pieter'); g.click('#fName2')
+        fill_join(g,'Pieter Staff')
         g.wait_for_function("!!document.querySelector('#fCheck')", timeout=15000)
         pg.evaluate('TMC.syncNow()'); pg.wait_for_timeout(900)
         pg.click('nav [data-tab=users]'); pg.wait_for_timeout(500)

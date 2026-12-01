@@ -2,7 +2,7 @@
 // Namespaced by CACHE_PREFIX (default APP_ID): only touches caches named "__APP__-v*"
 // and only answers requests inside its own folder (scope).
 const APP="__APP__",V=APP+"-v__VER__";
-const F=["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","icons/favicon-32.png"__QR__];
+const F=["./","index.html","manifest.json","shared/qr.js","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","icons/favicon-32.png"__QR__];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))));if(!self.registration.active)self.skipWaiting()});
 self.addEventListener("message",e=>{if(e.data==="skip")self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.indexOf(APP+"-v")===0&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

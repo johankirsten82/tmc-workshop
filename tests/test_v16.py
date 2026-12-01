@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""v1.7.1: worker "Job finished: send to Assets", location from Assets (A-Z), photo, version label, server send (fake Assets). Mock Sheet only.
+"""v1.8.0: worker "Job finished: send to Assets", location from Assets (A-Z), photo, version label, server send (fake Assets). Mock Sheet only.
   python3 tests/test_v16.py /path/to/workshop
 """
 import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,urllib.request,urllib.parse
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P=F=0
 def ok(c,m):
@@ -40,7 +41,7 @@ SHOP='http://127.0.0.1:%d/shop/'%WP
 def gasget(path):
     return json.loads(urllib.request.urlopen('http://127.0.0.1:%d%s'%(GP,path),timeout=10).read() or b'{}')
 def name(pg,n):
-    pg.fill('#fName',n);pg.click('#fName2')
+    fill_join(pg,n)
 def setpin(pg,p):
     pg.fill('#fPin',p);pg.fill('#fPin2',p);pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
 def pin(pg,p):
@@ -107,21 +108,21 @@ try:
     name(pg,'Johan Kirsten');pg.wait_for_selector('#fPin2');setpin(pg,'2468')
     # --- version label + cache ---
     sw=open(os.path.join(TMP,'shop','sw.js'),encoding='utf-8').read()
-    ok('V=APP+"-v1.7.1"' in sw and pg.evaluate("TMC.verLabel()")=='v1.7.1','sw.js cache is tmcworkshop-v1.7.1 and the label is "v1.7.1"')
+    ok('V=APP+"-v1.8.0"' in sw and pg.evaluate("TMC.verLabel()")=='v1.8.0','sw.js cache is tmcworkshop-v1.8.0 and the label is "v1.8.0"')
     def vchk(pg):
         return pg.evaluate("""()=>{const v=document.getElementById('hVer'),n=document.querySelector('header .tN');if(!v)return null;const cs=getComputedStyle(v),r=v.getBoundingClientRect(),rn=n.getBoundingClientRect();
           return {txt:v.textContent,fs:cs.fontSize,col:cs.color,ws:cs.whiteSpace,lines:v.getClientRects().length,h:r.height,below:r.top>=rn.bottom-1,right:Math.abs(r.right-rn.right)<2,left:Math.abs(r.left-rn.left)<2,vis:r.width>0&&r.right<=innerWidth&&r.left>=0&&(()=>{const t=document.querySelector('header .t').getBoundingClientRect();return r.left>=t.left-1&&r.right<=t.right+1})()}}""")
     bad=[]
     for tab in pg.evaluate("[...document.querySelectorAll('nav [data-tab]')].map(e=>e.dataset.tab)"):
         pg.click('nav [data-tab=%s]'%tab);pg.wait_for_timeout(200);v=vchk(pg)
-        if not(v and v['txt']=='v1.7.1' and v['fs']=='10px' and v['col']=='rgb(51, 51, 51)' and v['ws']=='nowrap' and v['lines']==1 and v['h']<16 and v['below'] and v['vis']):bad.append((tab,v))
+        if not(v and v['txt']=='v1.8.0' and v['fs']=='10px' and v['col']=='rgb(51, 51, 51)' and v['ws']=='nowrap' and v['lines']==1 and v['h']<16 and v['below'] and v['vis']):bad.append((tab,v))
     for sc in ('list','assets'):
         pg.click('nav [data-tab=work]');screen(pg,sc);v=vchk(pg)
-        if not(v and v['txt']=='v1.7.1' and v['fs']=='10px' and v['lines']==1):bad.append((sc,v))
-    ok(not bad,'version label "v1.7.1" under the app name on every screen: 10px, #333333, one line at 360px %s'%bad)
+        if not(v and v['txt']=='v1.8.0' and v['fs']=='10px' and v['lines']==1):bad.append((sc,v))
+    ok(not bad,'version label "v1.8.0" under the app name on every screen: 10px, #333333, one line at 360px %s'%bad)
     pg.click('nav [data-tab=home]');pg.wait_for_timeout(150);ok(vchk(pg)['left'],'English: label starts on the left under the name')
     pg.select_option('#hLang','ar');pg.wait_for_timeout(300);v=vchk(pg)
-    ok(v and v['right'] and v['lines']==1 and v['txt']=='v1.7.1' and pg.evaluate("document.documentElement.dir")=='rtl','Arabic: label mirrored to the right, Latin digits, one line %s'%v)
+    ok(v and v['right'] and v['lines']==1 and v['txt']=='v1.8.0' and pg.evaluate("document.documentElement.dir")=='rtl','Arabic: label mirrored to the right, Latin digits, one line %s'%v)
     pg.select_option('#hLang','en');pg.wait_for_timeout(300)
     # --- data: stock + jobs ---
     pg.evaluate("""jobs=>{const at=new Date().toISOString();
@@ -136,7 +137,7 @@ try:
     synced(pg)
     # --- worker signs in ---
     cb=ctx();g=cb.new_page();g.on('pageerror',lambda e:errs.append(str(e)));g.goto(SHOP);g.wait_for_selector('#fName')
-    name(g,'Pieter');g.wait_for_timeout(500)
+    name(g,'Pieter Staff');g.wait_for_timeout(500)
     synced(pg);pg.click('nav [data-tab=users]');pg.wait_for_timeout(400)
     row=pg.locator('.ulr',has_text='Pieter')
     if row.locator('.uopen').count()==0:row.locator('.uli').click();pg.wait_for_timeout(200)
@@ -183,7 +184,7 @@ try:
     g.fill('#wjLocPlace','store a')
     g.click('#wjSendIu');g.wait_for_timeout(500)
     f1=fa(g,'j1794300000002')
-    ok(f1 and f1['by']=='Pieter' and f1['status']=='waiting' and f1['builtBefore']==0 and f1['tookStock']==1,'worker save: by = Pieter, Waiting for Assets, not built before %s'%f1)
+    ok(f1 and f1['by']=='Pieter Staff' and f1['status']=='waiting' and f1['builtBefore']==0 and f1['tookStock']==1,'worker save: by = Pieter Staff, Waiting for Assets, not built before %s'%f1)
     ok(abs(bal(g,'steel','Square tubing 40×40')-9)<1e-9 and abs(bal(g,'rope','Rope 10 mm')-15.5)<1e-9,'worker materials ALWAYS come off stock (18-6 v4-3 = 9 m / 20-4 v4-0.5 = 15.5 m) %s / %s'%(bal(g,'steel','Square tubing 40×40'),bal(g,'rope','Rope 10 mm')))
     ok(f1 and f1['campId']=='c-alfa' and f1['campName']=='10 Alfa' and f1['placeId']=='p-store' and f1['placeName']=='Store A','typed "store a" reuses the existing place Store A (same id) %s'%f1)
     ok(f1 and not f1.get('photo'),'no photo: item saved without one')
@@ -261,7 +262,7 @@ try:
     ok(pg.locator('#wjLocBtn').count()==1 and '10 Alfa' in pg.inner_text('#wjLocBtn'),'Admin Edit opens with the saved location')
     if pg.locator('#wjSaveReady').count():pg.click('#wjSaveReady');pg.wait_for_timeout(400)
     fe=pg.evaluate("id=>TMC.all('fa').find(f=>f.id===id)",fid)
-    ok(fe and fe['by']=='Pieter' and fe['status']=='waiting','Admin Edit saved: by stays the worker (Pieter) %s'%(fe or {}).get('by'))
+    ok(fe and fe['by']=='Pieter Staff' and fe['status']=='waiting','Admin Edit saved: by stays the worker (Pieter Staff) %s'%(fe or {}).get('by'))
     # --- server: send to Assets (fake Assets behind a mocked UrlFetchApp) ---
     synced(pg,1000)
     st=gasget('/_assets')
@@ -271,7 +272,7 @@ try:
     gasget('/_assets?mode=ok');gasget('/_assets?retry=1');st=gasget('/_assets')
     it=(st['items'].get(f1['id']) or {}).get('item') or {}
     ok(len(st['items'])>=6,'retry sends every waiting item once (%d)'%len(st['items']))
-    ok(it.get('by')=='Pieter' and (st['items'].get(f2['id']) or {}).get('item',{}).get('by')=='Pieter' and it.get('campId')=='c-alfa' and it.get('placeId')=='p-store' and it.get('type')=='bed' and it.get('qty')=='1' and it.get('photo')=='','sent importFinishedItem payload: by = Pieter (also after the Admin Edit), location, type, qty %s'%it)
+    ok(it.get('by')=='Pieter Staff' and (st['items'].get(f2['id']) or {}).get('item',{}) .get('by')=='Pieter Staff' and it.get('campId')=='c-alfa' and it.get('placeId')=='p-store' and it.get('type')=='bed' and it.get('qty')=='1' and it.get('photo')=='','sent importFinishedItem payload: by = Pieter Staff (also after the Admin Edit), location, type, qty %s'%it)
     i2=(st['items'].get(f2['id']) or {}).get('item') or {}
     ok(i2.get('placeId')=='' and i2.get('placeName')=='Mid shed' and not str(i2.get('photo','')).startswith('data:'),'new place sent with an empty placeId; never a data URL photo')
     synced(g,1200);screen(g,'assets')

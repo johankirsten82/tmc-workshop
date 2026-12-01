@@ -8,6 +8,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,time,urllib.re
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1]);P=F=0
 def ok(c,m):
     global P,F
@@ -35,7 +36,7 @@ try:
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('http://127.0.0.1:%d/app/'%WP);pg.wait_for_selector('#fName')
-    pg.fill('#fName','Johan Kirsten');pg.click('#fName2');pg.wait_for_selector('#fPin2',timeout=15000)
+    fill_join(pg,'Johan Kirsten');pg.wait_for_selector('#fPin2',timeout=15000)
     pg.fill('#fPin','2468');pg.fill('#fPin2','2468');pg.click('#fSet');pg.wait_for_selector('header',timeout=8000);synced(pg)
     T=pg.evaluate("[...document.querySelectorAll('nav.tabs [data-tab]')].map(b=>b.dataset.tab)")
     if 'work' not in T or not pg.evaluate("!!document.querySelector('nav [data-tab=work]')"):

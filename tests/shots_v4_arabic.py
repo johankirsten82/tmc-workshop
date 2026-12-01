@@ -4,6 +4,7 @@ import json, os, re, shutil, socket, subprocess, tempfile, threading, urllib.req
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP = os.path.abspath(__file__).rsplit('/tests/', 1)[0]
 OUT = os.path.join(APP, 'screenshots')
 os.makedirs(OUT, exist_ok=True)
@@ -57,7 +58,7 @@ try:
         pg.screenshot(path=os.path.join(OUT, SHOTS['picker']))
         pg.evaluate("""()=>{const s=document.getElementById('langSel');if(s)s.size=1;const st=document.getElementById('shotLang');if(st)st.remove()}""")
         # sign in as Admin
-        pg.fill('#fName', 'Johan Kirsten'); pg.click('#fName2'); pg.wait_for_selector('#fPin2')
+        fill_join(pg,'Johan Kirsten'); pg.wait_for_selector('#fPin2')
         pg.fill('#fPin', '2468'); pg.fill('#fPin2', '2468'); pg.click('#fSet'); pg.wait_for_selector('header')
         pg.evaluate('TMC.syncNow()'); pg.wait_for_timeout(800)
         # seed v3 sample stock

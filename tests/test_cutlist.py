@@ -6,6 +6,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,urllib.request
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 APP=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P=F=0
 def ok(c,m):
@@ -38,7 +39,7 @@ class Q(SimpleHTTPRequestHandler):
 srv=ThreadingHTTPServer(('127.0.0.1',WP),partial(Q,directory=TMP));threading.Thread(target=srv.serve_forever,daemon=True).start()
 SHOP='http://127.0.0.1:%d/shop/'%WP
 def name(pg,n):
-    pg.fill('#fName',n);pg.click('#fName2')
+    fill_join(pg,n)
 def setpin(pg,p):
     pg.fill('#fPin',p);pg.fill('#fPin2',p);pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
 def pin(pg,p):
@@ -222,7 +223,7 @@ try:
     # --- staff cannot edit cut list or add built-before ---
     synced(pg)
     z=ctx();g=z.new_page();g.goto(SHOP);g.wait_for_selector('#fName')
-    name(g,'Pieter');g.wait_for_timeout(400)
+    name(g,'Pieter Staff');g.wait_for_timeout(400)
     synced(pg);pg.click('nav [data-tab=users]');pg.wait_for_timeout(400)
     row=pg.locator('.ulr',has_text='Pieter')
     if row.locator('.uopen').count()==0:

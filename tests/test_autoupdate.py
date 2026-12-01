@@ -9,6 +9,7 @@ import os,sys,re,json,shutil,socket,subprocess,tempfile,threading,time,urllib.re
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join
 HERE=os.path.dirname(os.path.abspath(__file__));BASE=os.path.dirname(HERE)
 APP=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else BASE
 SHOTS=os.path.join(BASE,'tests','shots') if APP==BASE else tempfile.mkdtemp(prefix='au-shots-')
@@ -50,7 +51,7 @@ try:
     x=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,service_workers='allow')
     errs=[];pg=x.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL);pg.wait_for_selector('#fName')
-    pg.fill('#fName','Johan Kirsten');pg.click('#fName2');pg.wait_for_selector('#fPin2',timeout=15000)
+    fill_join(pg,'Johan Kirsten');pg.wait_for_selector('#fPin2',timeout=15000)
     pg.fill('#fPin','2468');pg.fill('#fPin2','2468');pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
     pg.wait_for_function("navigator.serviceWorker.controller",timeout=10000);pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(800)
     ok(pg.evaluate("CONFIG.VER")==1 and pg.locator('#updGo').count()==0,'old version 1 open, no Updating screen when nothing is new')

@@ -9,6 +9,7 @@ import datetime
 import json,os,re,shutil,socket,subprocess,sys,tempfile,threading,time,functools,urllib.request,urllib.parse
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from join_fill import fill_join,split_join
 HERE=os.path.dirname(os.path.abspath(__file__));BASE=os.path.dirname(HERE)
 APP=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else BASE
 SHOTS=os.path.join(APP,'tests','shots') if APP==BASE else os.path.join(tempfile.gettempdir(),'tmcbase-shots-'+os.path.basename(APP))  # never write into a real app folder
@@ -70,7 +71,7 @@ def openp(x,url,tag):
     pg=watch(x.new_page(),tag);pg.goto(url);pg.wait_for_selector('.card,header');return pg
 def nopw(pg,where):ok(pg.evaluate("document.querySelectorAll('input[type=password]').length")==0,'no password-type field: '+where)
 def h2(pg):return pg.evaluate("(document.querySelector('.card h2')||{}).textContent||''")
-def name(pg,n):pg.fill('#fName',n);pg.click('#fName2');pg.wait_for_function("!document.querySelector('.card') || !!document.querySelector('#fPin,#fCheck,#fOther')",timeout=15000);pg.wait_for_timeout(300)
+def name(pg,n):fill_join(pg,n);pg.wait_for_function("!document.querySelector('.card') || !!document.querySelector('#fPin,#fCheck,#fOther')",timeout=15000);pg.wait_for_timeout(300)
 def pin(pg,p):pg.fill('#fPin',p);pg.click('#fGo');pg.wait_for_timeout(600)
 def setpin(pg,p):pg.fill('#fPin',p);pg.fill('#fPin2',p);pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
 def isadm(pg):return pg.evaluate("!!(TMC.me()&&TMC.me().admin)")
@@ -102,6 +103,7 @@ try:
     if ln.startswith('  PASS ') or ln.startswith('  FAIL '):ok(ln.startswith('  PASS '),'sign-in mirror: '+ln[7:])
   ok(sm.returncode==0,'sign-in screen is an exact mirror of the base (tools/signin_mirror.py)')
   src=open(os.path.join(APP,'index.html'),encoding='utf-8').read()
+  ok(len(re.findall(r'id="fSur"[^>]*autocapitalize="words"',src))>=1 or ('id="fSur"' in src and 'autocapitalize="words"' in src),'surname box is in the source with autocapitalize=words')
   ok('type="password"' not in src and "type='password'" not in src,'no password inputs in source')
   ok('?.' not in re.sub(r'<style.*?</style>','',src,flags=re.S),'no ?. syntax')
   cfg=apply_config.cfg(APP);ok(all(k in cfg for k in ['APP_ID','NAME','COLOR','SYNC_URL','ADMIN_ALIASES','VER']),'CONFIG block complete')
@@ -153,6 +155,8 @@ try:
      sec('1. First Admin setup')
      shot(a,'signin-en');nopw(a,'sign-in')
      ok(sp(a,'#fName')=='true|words','spellcheck ON for name box, capital words: '+sp(a,'#fName'))
+     src_ok=a.evaluate("!!document.getElementById('fSur') && document.getElementById('fSur').getAttribute('autocapitalize')")
+     su=sp(a,'#fSur');ok(a.locator('#fSur').count()==1 and su.startswith('true|') and su.split('|')[1] in ('words','sentences'),'spellcheck ON for surname box (capital letters): '+su+' attr='+str(src_ok))
      name(a,'Johan Kirsten');ok(a.evaluate("!!document.getElementById('fPin2')") and 'Admin' in h2(a),'no Admin yet → "First Admin setup" PIN screen: '+h2(a))
      ok(sp(a,'#fPin').startswith('false') and sp(a,'#fPin2').startswith('false'),'spellcheck OFF for PIN boxes');ok(a.evaluate("document.getElementById('fPin').type")=='text','PIN box stays non-password type')
      nopw(a,'set PIN');setpin(a,pin_of(0));synced(a)
@@ -169,6 +173,7 @@ try:
      dyn=a.evaluate("(async()=>{const d=document.createElement('div');d.innerHTML='<input id=zItem type=text><input id=zQty type=number><input id=zN type=text inputmode=decimal><textarea id=zT></textarea>';document.body.appendChild(d);await new Promise(r=>setTimeout(r,50));const g=i=>document.getElementById(i).spellcheck;const o=[g('zItem'),g('zQty'),g('zN'),g('zT')];d.remove();return o})()")
      ok(dyn==[True,False,False,True],'boxes added later: text/textarea spellcheck ON, number/decimal OFF %s'%dyn)
      a.click('nav [data-tab=settings]');a.wait_for_timeout(300)
+     if a.locator('#hOpenSync').count():a.click('#hOpenSync');a.wait_for_timeout(300)
      ok(all(not a.evaluate("(document.getElementById('%s')||{spellcheck:false}).spellcheck"%i) for i in ['sUrl','sCode']),'spellcheck OFF for sync URL/code');a.click('nav [data-tab=home]');a.wait_for_timeout(300)
 
      sec('2. New user approved by Admin')
@@ -263,7 +268,8 @@ try:
          ok(g.evaluate("!!document.getElementById('fPin')&&!document.getElementById('fPin2')") and CA['ADMIN_NAME'] in g.inner_text('.card'),'"%s" → %s PIN screen'%(v,CA['ADMIN_NAME']))
          if v=='J. A. Kirsten':nopw(g,'PIN screen');shot(g,'pin-en')
          x.close()
-     x=newctx(br);g=openp(x,A,'var');name(g,'Johan');ok('approval' in h2(g).lower(),'"Johan" alone → NOT matched, normal approval request');x.close()
+     x=newctx(br);g=openp(x,A,'var');g.wait_for_selector('#fName');g.fill('#fName','Johan');g.fill('#fSur','');g.click('#fName2');g.wait_for_timeout(800)
+     ok(g.locator('#fName').count()==1 and g.locator('#fErr').count()==1 and (g.inner_text('#fErr') or '').strip()!='' and 'approval' not in h2(g).lower(),'"Johan" alone (no surname) → stays on join, asks for surname (not a new request): '+(g.inner_text('#fErr') if g.locator('#fErr').count() else h2(g)));x.close()
      x=newctx(br);g=openp(x,A,'var');name(g,'fatime. ALI');ok(g.evaluate("!!document.getElementById('fPin')") and 'Fatime Ali' in g.inner_text('.card'),'"fatime. ALI" → Fatime Ali PIN screen');pin(g,pin_of(1));ok(home(g) and g.evaluate("TMC.me().name")=='Fatime Ali','signed in under the stored name "Fatime Ali"');x.close()
      post(P1,'code-a',[{'kind':'u','id':'dup1','u':int(time.time()*1000),'del':0,'data':{'id':'dup1','name':'Fatime.Ali','status':'active'}}])
      x=newctx(br);g=openp(x,A,'var');name(g,'Fatime Ali');ok('approval' in h2(g).lower(),'two approved users share the key → no auto-match, approval request instead');x.close()
@@ -329,7 +335,8 @@ try:
      ok(ad['hasYear'] and ad['hasLatn'] and not ad['arab'],'Arabic dates use Latin digits (e.g. 10 / 2026), not Arabic-Indic %s'%ad)
      shot(g,'home-ar')
      g.click('nav [data-tab=settings]');g.select_option('#langSel','fr');ok('Réglages' in g.inner_text('nav'),'switch to French in Settings');shot(g,'settings-fr');nopw(g,'settings')
-     ok(g.evaluate("document.getElementById('sCode').classList.contains('msk')&&!document.getElementById('sCode').classList.contains('shw')"),'sync values hidden in Settings')
+     if g.locator('#hOpenSync').count():g.click('#hOpenSync');g.wait_for_timeout(300)
+     ok(g.evaluate("document.getElementById('sCode')&&document.getElementById('sCode').classList.contains('msk')&&!document.getElementById('sCode').classList.contains('shw')"),'sync values hidden on the Sync screen')
      x.close()
 
      sec('10. Two apps on one origin stay separate')
@@ -1106,6 +1113,30 @@ try:
         elif line.startswith('  FAIL '):R['fail']+=1;ERR.append(line)
       ok(w6.returncode==0 and 'V1.6.0:' in (w6.stdout or ''),'v1.6.0 script finished clean (exit %d)'%w6.returncode)
   else:skip('no tests/test_workshop.py')
+  sec('27. SHARE APP + SYNC SCREENS: Share and Sync each have their own screen, own URL, offline QR, Back (tests/test_share.py)')
+  try:
+    sh=subprocess.run([sys.executable,os.path.join(APP,'tests','test_share.py'),APP],capture_output=True,text=True,timeout=300)
+    for ln in sh.stdout.splitlines():
+      if ln.startswith('  PASS ') or ln.startswith('  FAIL '):ok(ln.startswith('  PASS '),'share: '+ln[7:])
+    ok(sh.returncode==0 and 'SHARE APP:' in sh.stdout,'share script finished clean (exit %s) %s'%(sh.returncode,(sh.stderr or '')[-300:]))
+  except Exception as e:ok(False,'share tests error: '+str(e))
+
+  sec('28. NAME + SURNAME (VER 17): two required boxes, saved full name, one-word re-sign-in, Admin aliases, no data mixing (tests/test_name_surname.py)')
+  try:
+    ns=subprocess.run([sys.executable,os.path.join(APP,'tests','test_name_surname.py'),APP],capture_output=True,text=True,timeout=400)
+    for ln in ns.stdout.splitlines():
+      if ln.startswith('  PASS ') or ln.startswith('  FAIL '):ok(ln.startswith('  PASS '),'name-surname: '+ln[7:])
+    ok(ns.returncode==0 and 'NAME-SURNAME:' in ns.stdout,'name-surname script finished clean (exit %s) %s'%(ns.returncode,(ns.stderr or '')[-300:]))
+  except Exception as e:ok(False,'name-surname tests error: '+str(e))
+
+  sec('29. SAMPLE EXTRAS: Deputy Admin button, stacked add-materials cards, form drafts (tests/test_sample_181.py)')
+  try:
+    ex=subprocess.run([sys.executable,os.path.join(APP,'tests','test_sample_181.py'),APP],capture_output=True,text=True,timeout=300)
+    for ln in (ex.stdout or '').splitlines():
+      if ln.startswith('  PASS ') or ln.startswith('  FAIL '):ok(ln.startswith('  PASS '),'sample-181: '+ln[7:])
+    ok(ex.returncode==0 and 'SAMPLE-181:' in (ex.stdout or ''),'sample-181 script finished clean (exit %s) %s'%(ex.returncode,(ex.stderr or '')[-300:]))
+  except Exception as e:ok(False,'sample-181 tests error: '+str(e))
+
   sec('11. Console errors')
   ok(not ERR,'no console errors %s'%ERR[:5])
 finally:
