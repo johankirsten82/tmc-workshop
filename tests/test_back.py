@@ -73,18 +73,18 @@ try:
         else:ok(False,'second report did not show in the list')
     # unsaved form: ask first
     if 'work' in T:
-        pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+        pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
         if pg.locator('#exTxt').count():
             pg.fill('#exTxt','half typed note');pg.click('#view .navBack');pg.wait_for_timeout(200)
             ok(pg.locator('#navAsk').count()==1 and pg.inner_text('#navAsk h2')==pg.evaluate("TMC.t('navLeave')") and pg.locator('#navYes').count()==1 and pg.locator('#navNo').count()==1,'unsaved form → "Leave without saving?" Yes / No')
             pg.click('#navNo');pg.wait_for_timeout(200);ok(cur(pg)=='work' and pg.input_value('#exTxt')=='half typed note' and pg.locator('#navAsk').count()==0,'No → stays, typing kept')
             pg.click('#view .navBack');pg.wait_for_timeout(200);pg.click('#navYes');pg.wait_for_timeout(250);ok(cur(pg)=='home','Yes → leaves')
-            pg.click('nav [data-tab=work]');pg.wait_for_timeout(250);ok(pg.input_value('#exTxt')=='','Yes → the draft is discarded')
+            pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250);ok(pg.input_value('#exTxt')=='','Yes → the draft is discarded')
             pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==0 and cur(pg)=='home','clean form → no question')
-            pg.click('nav [data-tab=work]');pg.wait_for_timeout(250);pg.fill('#exTxt','typed then redraw');pg.evaluate("TMC.render()");pg.wait_for_timeout(200)
+            pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250);pg.fill('#exTxt','typed then redraw');pg.evaluate("TMC.render()");pg.wait_for_timeout(200)
             pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==1,'typed, then the same screen redraws → Back still asks');pg.click('#navNo');pg.wait_for_timeout(150)
             pg.fill('#exTxt','x');pg.fill('#exTxt','');pg.click('#view .navBack');pg.wait_for_timeout(200);ok(pg.locator('#navAsk').count()==0 and cur(pg)=='home','typed then cleared (nothing left) → no question')
-            pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+            pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
             if pg.locator('#exAdd').count():
                 pg.fill('#exTxt','saved note');pg.click('#exAdd');pg.wait_for_timeout(400)
                 ok(pg.locator('#navAsk').count()==0 and cur(pg)=='home','after Save → previous screen (no Leave ask)')
@@ -97,7 +97,7 @@ try:
             pg.click('#view .navBack');pg.wait_for_timeout(200)
             ok(pg.locator('#navAsk').count()==0 and pg.locator('#wjList').count()==1,'Back again still leaves without asking')
             pg.click('#view .navBack');pg.wait_for_timeout(200);ok(cur(pg)=='home','job list Back → Home')
-            pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+            pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
             # discard is after Save, or an explicit drop; a cleared form does not keep a draft
             pg.click('#wjNew');pg.wait_for_timeout(200)
             pg.evaluate("TMC.formDraftDrop('work')");pg.fill('#wjName','x');pg.fill('#wjName','')

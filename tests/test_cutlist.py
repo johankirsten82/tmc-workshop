@@ -47,7 +47,7 @@ def pin(pg,p):
 def synced(pg):
     pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(800)
 def work(pg):
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
 def back(pg):
     if pg.locator('#navAsk').count():
         pg.click('#navYes');pg.wait_for_timeout(250);return
@@ -239,7 +239,7 @@ try:
     synced(g)
     ok(g.evaluate("TMC.me()&&!TMC.me().admin"),'Pieter is not Admin')
     g.evaluate("(()=>{const w=TMC.ws();w.screen='list';w.jobId=null})()")
-    g.click('nav [data-tab=work]');g.wait_for_timeout(250)
+    g.click('nav [data-tab=home]');g.click('#view .tile[data-tab=work]');g.wait_for_timeout(250)
     g.locator('.wjOpen',has_text='Ward beds').click();g.wait_for_timeout(250)
     ok(g.locator('.wjDelCut').count()==0,'staff cannot see Delete cut list')
     still=g.evaluate("""()=>{
@@ -250,7 +250,7 @@ try:
     }""")
     ok(still.get('n',0)>=1 and still.get('fix') is False and still.get('r') is False,'staff cannot edit/delete a saved cut list (canFix=%s, cuts=%s, remove=%s)'%(still.get('fix'),still.get('n'),still.get('r')))
     g.evaluate("(()=>{const w=TMC.ws();w.screen='list';w.jobId=null})()")
-    g.click('nav [data-tab=work]');g.wait_for_timeout(250)
+    g.click('nav [data-tab=home]');g.click('#view .tile[data-tab=work]');g.wait_for_timeout(250)
     g.click('#wjAssets');g.wait_for_timeout(300)
     ok(g.locator('#wjAddBefore').count()==0 and 'Add item built before' not in g.inner_text('#wjAssetsBox'),'staff cannot see or use Add item built before')
     bounced=g.evaluate("()=>{TMC.ws().screen='before';TMC.render();return {before:!!document.getElementById('wjBeforeBox'),assets:!!document.getElementById('wjAssetsBox')}}")

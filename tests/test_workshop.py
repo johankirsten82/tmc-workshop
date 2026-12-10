@@ -62,7 +62,7 @@ def synced(pg):
     pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(800)
 def work(pg):
     pg.evaluate("(()=>{const w=TMC.ws();w.screen='list';w.jobId=null;w.mat=null;w.pendingPhoto=null})()")
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
 def new_job(pg,title,kind):
     work(pg);pg.click('#wjNew');pg.wait_for_timeout(200)
     pg.fill('#wjName',title);pg.click('#wjTyR' if kind=='repair' else '#wjTyB');pg.wait_for_timeout(150)

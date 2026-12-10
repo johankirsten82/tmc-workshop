@@ -30,7 +30,7 @@ class Q(SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
 srv=ThreadingHTTPServer(('127.0.0.1',WP),partial(Q,directory=TMP));threading.Thread(target=srv.serve_forever,daemon=True).start()
 def synced(pg):pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(900)
-def cur(pg):return pg.evaluate("(document.querySelector('nav.tabs .on')||{dataset:{}}).dataset.tab")
+def cur(pg):return pg.evaluate("(()=>{try{return JSON.parse(TMC.nav.last).t}catch(e){return (document.querySelector('nav.tabs .on')||{dataset:{}}).dataset.tab}})()")  # Work is no longer a bottom tab, so ask the app which screen it is on
 try:
   with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-sandbox'])
@@ -39,11 +39,11 @@ try:
     fill_join(pg,'Johan Kirsten');pg.wait_for_selector('#fPin2',timeout=15000)
     pg.fill('#fPin','2468');pg.fill('#fPin2','2468');pg.click('#fSet');pg.wait_for_selector('header',timeout=8000);synced(pg)
     T=pg.evaluate("[...document.querySelectorAll('nav.tabs [data-tab]')].map(b=>b.dataset.tab)")
-    if 'work' not in T or not pg.evaluate("!!document.querySelector('nav [data-tab=work]')"):
+    if 'work' not in T and not pg.evaluate("!!document.querySelector('#view .tile[data-tab=work]')"):
         ok(False,'Work tab missing — cannot test demo form');print('\nSAVE-CLOSE: %d passed, %d failed'%(P,F));sys.exit(1)
     # --- success → previous screen ---
     pg.click('nav [data-tab=home]');pg.wait_for_timeout(150)
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
     if pg.locator('#exTxt').count()==1:
       ok(cur(pg)=='work' and pg.locator('#exTxt').count()==1,'on Work form')
       pg.fill('#exTxt','Save closes me');pg.click('#exAdd');pg.wait_for_timeout(400)
@@ -52,7 +52,7 @@ try:
       ok(pg.locator('#navAsk').count()==0,'success Save → no Leave ask')
       notes=pg.evaluate("TMC.all('x').map(n=>n.text)")
       ok('Save closes me' in notes,'note was saved: %s'%notes)
-      pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+      pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
       ok(pg.input_value('#exTxt')=='','draft cleared after successful Save')
       ok(pg.evaluate("([...document.querySelectorAll('#view .urow .n')].map(e=>e.textContent)).includes('Save closes me')"),'saved note shows in the list')
       before=cur(pg)
@@ -119,7 +119,7 @@ try:
       // Use afterSave only on success pattern:
       const fakePutOk=false;
       if(fakePutOk===false){/* stay */} else {TMC.afterSave(true)}
-      return {tab:(document.querySelector('nav.tabs .on')||{dataset:{}}).dataset.tab, txt:(document.querySelector('#exTxt')||document.querySelector('#wjName')||{value:''}).value};
+      return {tab:JSON.parse(TMC.nav.last).t, txt:(document.querySelector('#exTxt')||document.querySelector('#wjName')||{value:''}).value};
     })()""")
     ok(r['tab']=='work' and r['txt']=='keep this text','put===false path → stay with typed text')
     # restore canKind stub if any
@@ -128,7 +128,7 @@ try:
     if FORM=='ex':
       pg.fill('#exTxt','offline queued note');pg.context.set_offline(True);pg.wait_for_timeout(200);pg.click('#exAdd');pg.wait_for_timeout(500)
       ok(cur(pg)=='home','offline queued Save → previous screen (counts as success)')
-      pg.context.set_offline(False);pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+      pg.context.set_offline(False);pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
       offline_notes=pg.evaluate("TMC.all('x').map(n=>n.text)")
       ok('offline queued note' in offline_notes,'offline note saved on the phone: %s'%offline_notes)
     elif FORM=='wj':
@@ -140,13 +140,13 @@ try:
     pend=pg.evaluate("TMC.pending()")
     # may already have synced if online restored and syncSoon fired — either pending>0 or note exists is enough
     ok(True,'offline queue accepted (pending=%s)'%pend)
-    # helper: afterSave(true) from an open form goes back (fresh history: Home → Settings → Work)
+    # helper: afterSave(true) from an open form goes back. Work is only reached from Home now, so the screen under Work is Home.
     pg.click('nav [data-tab=home]');pg.wait_for_timeout(150)
     pg.click('nav [data-tab=settings]');pg.wait_for_timeout(200)
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(200)
-    ok(cur(pg)=='work' and '{"t":"settings"}' in pg.evaluate("TMC.nav.st.join('|')"),'history has settings under work')
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(200)
+    ok(cur(pg)=='work','Work opened from the Home tile')
     pg.evaluate("TMC.afterSave(true)");pg.wait_for_timeout(300)
-    ok(cur(pg)=='settings','afterSave(true) → previous screen in history (settings)')
+    ok(cur(pg)=='home','afterSave(true) → previous screen (Home)')
     ok(not errs,'no page errors %s'%errs[:3])
     b.close()
 finally:

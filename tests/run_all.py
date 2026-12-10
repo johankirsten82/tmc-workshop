@@ -84,12 +84,12 @@ def skip(m):print('  SKIP  '+m,flush=True)
 TJS="((window.TMC&&TMC.T)||(typeof T!=='undefined'?T:null))"  # base keeps texts in TMC.T; older apps in a global T
 DEMO={'on':None}
 def note(pg,t):  # add one 'x' note: demo box if the app has it, else the same TMC.put the demo box uses
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(200)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(200)
     if DEMO['on']:
         pg.fill('#exTxt',t);pg.click('#exAdd');pg.wait_for_timeout(300)
         # VER 12: successful Save returns to the previous screen — reopen Work so later checks see the list
         if pg.evaluate("(document.querySelector('nav.tabs .on')||{dataset:{}}).dataset.tab")!='work':
-            pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+            pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
     else:pg.evaluate("(t=>{const id='x'+Date.now();TMC.put('x',id,{id:id,text:t,by:(TMC.me()||{}).name,at:new Date().toISOString()});TMC.render&&TMC.render()})",t)
 class NoBaseRT(Exception):pass
 def synced(pg):pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(700)
@@ -311,7 +311,7 @@ try:
      ok(any(r['kind']=='x' and r['data'] and r['data'].get('text')=='offline note' for r in dump(P1)['recs']),'offline note reached the Sheet')
      a.wait_for_timeout(2100);ok(not a.is_visible('#pendW'),'warning gone after sync')
      if DEMO['on']:
-       a.click('nav [data-tab=work]');a.fill('#exTxt','half typed draft');a.wait_for_timeout(300);a.reload();a.wait_for_selector('header');a.click('nav [data-tab=work]')
+       a.click('nav [data-tab=home]');a.click('#view .tile[data-tab=work]');a.fill('#exTxt','half typed draft');a.wait_for_timeout(300);a.reload();a.wait_for_selector('header');a.click('nav [data-tab=home]');a.click('#view .tile[data-tab=work]')
        ok(a.input_value('#exTxt')=='half typed draft','draft autosaved and restored after reload')
        a.evaluate("TMC.draftClear('exTxt')")
      else:skip('no demo #exTxt: draft restore is tested by the app\'s own screens')
@@ -435,7 +435,7 @@ try:
      r3=raw(P3,{'action':'sync','token':tok,'device':'x','since':0,'changes':[{'kind':'x','id':'xnew1','u':now,'del':0,'data':{'id':'xnew1','text':'server add'}}]})
      ok(r3.get('accepted')==1 and not r3.get('refused') and len(xrec('server add'))==1,'server still accepts staff ADDs')
      if DEMO['on']:
-       synced(ca);ca.click('nav [data-tab=work]');ca.wait_for_timeout(300)
+       synced(ca);ca.click('nav [data-tab=home]');ca.click('#view .tile[data-tab=work]');ca.wait_for_timeout(300)
        fb=ca.locator('.urow',has_text='token note').locator('.fixB')
        ok(fb.count()==1,'Admin sees a ✏️ Fix button on each record')
        ok(fb.bounding_box()['height']>=56,'Fix button is big (≥56px): %d'%fb.bounding_box()['height'])
@@ -450,7 +450,7 @@ try:
        ok(any(r[1]=='Template Admin' and r[3]==nid and 'token note' in r[4] and 'FIXED' in r[5] and str(r[0]).startswith('20') for r in lg[1:]),'Fix log row: time, Admin, old value, new value')
        ok(not any('hack' in json.dumps(r) for r in lg),'refused staff attempts never reach the Fix log')
        ok('fixed by' in ca.inner_text('.urow:has-text("token note FIXED")'),'record shows "✏️ fixed by" note')
-       synced(cs);cs.click('nav [data-tab=work]');cs.wait_for_timeout(300)  # Save-close (VER 12) returns to previous screen after #exAdd
+       synced(cs);cs.click('nav [data-tab=home]');cs.click('#view .tile[data-tab=work]');cs.wait_for_timeout(300)  # Save-close (VER 12) returns to previous screen after #exAdd
        ok('token note FIXED' in cs.inner_text('#view') and cs.locator('.fixB').count()==0,'staff phone gets the fix, still no Fix button')
      else:skip('no demo #exTxt list: Fix button UI is tested by the app\'s own screens (server fix rule above still tested)')
      ca.click('nav [data-tab=users]');ca.wait_for_timeout(300)
@@ -470,7 +470,7 @@ try:
          ok(min(lb.nth(i).bounding_box()['height'] for i in range(lb.count()))>=56,'tick boxes are big (≥56px)')
          ok(ca.locator('.permBox[data-pu="%s"] input[data-pp=fix]'%mid).count()==0,'no Fix tick box')
          ok(cs.evaluate("JSON.stringify(TMC.C.PERMS.map(p=>p.id).filter(id=>TMC.can(id)))")==json.dumps([i for i in _PIDS if i in _PDEF]).replace(' ',''),'staff phone: defaults only')
-         cs.click('nav [data-tab=home]');cs.click('#hCan');cs.wait_for_selector('#canBox')
+         cs.click('nav [data-tab=settings]');cs.click('#hCan');cs.wait_for_selector('#canBox')
          ok(cs.locator('.canR.yes').count()==len(_PDEF) and cs.locator('.canR.no').count()==len(_PIDS)-len(_PDEF),'"What I can do" shows ticks')
          ok(raw(P3,{'action':'report','token':tok,'device':'x'}).get('error')=='not_allowed','server refuses an unticked report')
      else:
@@ -493,9 +493,9 @@ try:
          ok(cs.evaluate("TMC.can('view')&&TMC.can('add')&&!TMC.can('reports')&&!TMC.can('export')"),'staff phone: defaults View+Add only')
          cs.click('nav [data-tab=home]');cs.wait_for_timeout(200)
          ok(cs.locator('nav [data-tab=reports]').count()==0 and cs.locator('#view .tile[data-tab=reports]').count()==0,'REPORTS: no 📊 Reports tab or tile without the Reports tick')
-         cs.click('nav [data-tab=home]');cs.click('#hCan');cs.wait_for_selector('#canBox')
+         cs.click('nav [data-tab=settings]');cs.click('#hCan');cs.wait_for_selector('#canBox')
          ok(cs.locator('.canR.yes').count()==2 and cs.locator('.canR.no').count()==2 and 'Reports' in cs.inner_text('.canR.no >> nth=0'),'"What I can do" shows ticks: 2 allowed, 2 not')
-         cs.click('nav [data-tab=work]');cs.wait_for_timeout(200)
+         cs.click('nav [data-tab=home]');cs.click('#view .tile[data-tab=work]');cs.wait_for_timeout(200)
          if not (DEMO['on'] and XK):skip("demo 'x' box checks (Reports/Export/Add/View buttons + 'x' records): app has no demo 'x' type")
          if DEMO['on'] and XK:ok(cs.locator('#exRep').count()==0 and cs.locator('#exExp').count()==0,'unticked Reports/Export buttons hidden')
          ok(raw(P3,{'action':'report','token':tok,'device':'x'}).get('error')=='not_allowed' and raw(P3,{'action':'export','token':tok,'device':'x'}).get('error')=='not_allowed','server refuses unticked Reports/Export')
@@ -517,8 +517,8 @@ try:
          tick('view',False)
          if DEMO['on'] and XK:ok(not any(r['kind']=='x' for r in raw(P3,{'action':'sync','token':tok,'device':'x','since':0,'changes':[]})['records']),'View unticked → server sends no records of that kind')
          ssync();cs.click('nav [data-tab=home]');cs.wait_for_timeout(200)
-         ok(cs.locator('nav [data-tab=work]').count()==0 or cs.evaluate("TMC.can('reports')"),'menu follows ticks')
-         cs.click('nav [data-tab=work]');cs.wait_for_timeout(200)
+         ok(cs.locator('#view .tile[data-tab=work]').count()==0 or cs.evaluate("TMC.can('reports')"),'menu follows ticks')
+         cs.click('nav [data-tab=home]');cs.click('#view .tile[data-tab=work]');cs.wait_for_timeout(200)
          if DEMO['on'] and XK:ok('token note' not in cs.inner_text('#view'),'View unticked → list hidden on the phone')
          me_=dict(mu());me_['perms']=['view','add','reports','export']
          raw(P3,{'action':'sync','token':tok,'device':'x','since':0,'changes':[{'kind':'u','id':mid,'u':int(time.time()*1000)+99,'del':0,'data':me_}]})
@@ -610,7 +610,7 @@ try:
       ok(raw(P3,{'action':'photo','id':pid,'d':d0}).get('error')=='need_login','no sign-in → upload refused')
       ok(raw(P1,{'action':'photoget','code':'code-a','id':pid}).get('ok') is False,'View photo download refused without an Admin token')
       ok(raw(P3,{'action':'photo','token':tk,'id':'big1','d':'data:image/jpeg;base64,'+'A'*500000}).get('error')=='too_big','too big a photo refused')
-      w.click('nav [data-tab=work]');w.wait_for_timeout(300)
+      w.click('nav [data-tab=home]');w.click('#view .tile[data-tab=work]');w.wait_for_timeout(300)
       bh=w.evaluate("(id=>{const h=TMC.phBtn(id);const d=document.createElement('div');d.id='phT';d.innerHTML=h;document.querySelector('#view').appendChild(d);const b=d.querySelector('[data-phv]');return b?b.getBoundingClientRect().height:0})(%r)"%pid)
       ok(bh>=56,'Admin sees a big View photo button (%dpx)'%bh)
       w.click('#phT [data-phv]');w.wait_for_function("(()=>{const i=document.querySelector('#phOv img');return i&&i.src.indexOf('data:image/jpeg')===0})()",timeout=8000)
@@ -652,9 +652,11 @@ try:
      w.evaluate("TMC.__bip=1;window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'),{prompt(){},userChoice:Promise.resolve()}))");w.wait_for_timeout(300)
      if w.locator('#hBand').count():
        ok(w.locator('#view .insB,#view .insH').count()==0,'standard Home: NO install button on Home')
-       w.click('nav [data-tab=settings]');w.wait_for_timeout(300)
+       w.click('nav [data-tab=share]');w.wait_for_timeout(300)
        ib=w.evaluate("(()=>{const b=document.querySelector('#view .insB');return b?b.getBoundingClientRect().height:0})()")
-       ok(ib>=56,'install button is on Settings, big (%dpx)'%ib)
+       ok(ib>=56,'install button is on the Share app tab, big (%dpx)'%ib)
+       w.click('nav [data-tab=settings]');w.wait_for_timeout(300)
+       ok(w.locator('#view .insB,#view .insH').count()==0,'no install button on Settings (it is on the Share app tab)')
        w.click('nav [data-tab=home]');w.wait_for_timeout(300)
      else:
        ok(w.evaluate("(()=>{const b=document.querySelector('.insB,.insH');if(!b)return false;const all=[...document.querySelectorAll('.tile,.box,.insB,.insH')].filter(e=>e.offsetParent);return all[all.length-1]===b})()"),'install button is the last item on Home')
@@ -695,7 +697,7 @@ try:
         ok(lo and lo['after'] and lo['h']>=56 and lo['full'] and lo['txt'].startswith('🚪') and lo['txt']==w.evaluate("TMC.T?TMC.T[%r].logout:''"%lg),'%s: big full-width 🚪 Log out band right after the title card %s'%(tag,lo))
         tt=w.evaluate("(()=>{const g=s=>[...document.querySelectorAll(s)].map(b=>({k:b.dataset.tab,ic:b.querySelector('b,.ticon').textContent.trim(),n:(b.querySelector('.tlab')?b.querySelector('.tlab').textContent:b.textContent.replace(b.querySelector('b').textContent,'')).replace(/\\s*\\(\\d+\\)$/,'').trim()}));return {tabs:g('nav.tabs button').filter(x=>x.k!=='home'),tiles:g('#view .tiles .tile')}})()")
         tl=lambda xs:[(x['k'],x['ic']) for x in xs]
-        ok(len(tt['tiles'])>0 and tl(tt['tabs'])==tl(tt['tiles']) and [x['n'] for x in tt['tabs']]==[x['n'] for x in tt['tiles']],'%s: every bottom tab has a matching Home tile and vice versa (same screen, icon, name, order) %s'%(tag,tl(tt['tiles'])))
+        ok([x['k'] for x in tt['tiles']]==['work'] and not any(x['k']=='work' for x in tt['tabs']) and not set(x['k'] for x in tt['tiles'])&set(x['k'] for x in tt['tabs']),'%s: Home tiles = the Work job tile only; no tile repeats a bottom tab %s'%(tag,tl(tt['tiles'])))
         seq=w.evaluate("(()=>{const ids=['hBand','ncW','hHero','hOut'];const y=e=>e.getBoundingClientRect().top;const v=document.getElementById('view'),ti=v.querySelector('.tiles'),ins=null,nav=document.querySelector('nav.tabs');const p=[...ids.map(i=>document.getElementById(i)),ti,ins].filter(Boolean);const dom=p.every((e,i)=>!i||(p[i-1].compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING));return {dom,navLast:getComputedStyle(nav).position==='fixed'&&nav.getBoundingClientRect().bottom>=innerHeight-1}})()")
         ok(seq['dom'] and seq['navLast'],'%s: Home order band > Not connected > title card > Log out > tiles > bottom tabs %s'%(tag,seq))
         o=hd['order'];ok(o['h'] is not None and o['t'] is not None and o['h']<o['t'] and (o['i'] is None or (o['i']>o['t'] and o['last'])),'%s: hello → tiles → install at the very bottom %s'%(tag,o))
@@ -713,7 +715,7 @@ try:
       w.select_option('#hLang','en');w.set_viewport_size({'width':390,'height':844});w.wait_for_timeout(300)
       if os.path.realpath(APP)==os.path.realpath(os.path.join(os.path.dirname(__file__),'..')):
         w.screenshot(path='/workspace/base-home-standard.png');ok(os.path.exists('/workspace/base-home-standard.png'),'screenshot saved /workspace/base-home-standard.png')
-     w.click('nav [data-tab=work]');w.wait_for_timeout(300)
+     w.click('nav [data-tab=home]');w.click('#view .tile[data-tab=work]');w.wait_for_timeout(300)
      if w.locator('#exPh').count():
        ok(w.locator('#exPh .phCam').count()==1 and w.locator('#exPh .phGal').count()==1,'photo field has both buttons (camera + phone)')
        hs=w.evaluate("[...document.querySelectorAll('#exPh label')].map(e=>e.getBoundingClientRect().height)");ok(len(hs)==2 and min(hs)>=56,'both photo buttons >=56px high %s'%hs)
@@ -747,7 +749,7 @@ try:
       _np=json.dumps([p for p in _pp if p!=RPT])
       ok(w.evaluate("TMC.repOk({admin:true})&&TMC.repOk({perms:[%s]})&&!TMC.repOk({perms:%s})"%(json.dumps(RPT),_np)),'only Admin or the %r tick may open Reports'%RPT)
       w.click('nav [data-tab=home]');w.wait_for_timeout(250)
-      ok(w.locator('nav [data-tab=reports]').count()==1 and w.locator('#view .tile[data-tab=reports]').count()==1,'Admin: 📊 Reports in bottom tabs AND as a Home tile (one list)')
+      ok(w.locator('nav [data-tab=reports]').count()==1 and w.locator('#view .tile[data-tab=reports]').count()==0,'Admin: 📊 Reports in the bottom tabs, not repeated as a Home tile')
       ok(w.inner_text('nav [data-tab=reports] .ticon').strip()=='📊','Reports tab icon 📊')
       for vw in (360,390):
        for lg in ('en','fr','af','ar'):
@@ -779,7 +781,7 @@ try:
             rows:(f,to)=>window._trows.filter(r=>r.date>=f&&r.date<=to)})})()""")
         XR=TR=True
       if XR and not TR:w.evaluate("TMC.put('x','rpA',{id:'rpA',text:'abcd',by:'Rep Tester',at:new Date().toISOString()});TMC.put('x','rpB',{id:'rpB',text:'xy',by:'Rep Tester',at:new Date().toISOString()});TMC.put('x','rpOld',{id:'rpOld',text:'old one',by:'Rep Tester',at:'2020-01-15T10:00:00Z'})")
-      w.click('#view .tile[data-tab=reports]');w.wait_for_timeout(300)
+      w.click('nav [data-tab=reports]');w.wait_for_timeout(300)
       if w.locator('#rpList').count():  # app with several reports: list first, then pick one
         ok(w.locator('#rpList [data-rp]').count()==w.evaluate("TMC.REPORTS.length")>1,'report list shows every report (%d)'%w.locator('#rpList [data-rp]').count())
         w.locator('#rpList [data-rp]'+("[data-rp=demo]" if XR else "")).first.click()
@@ -1023,7 +1025,7 @@ try:
      # B8: log out, staff signs in on the same phone
      fa.click('nav [data-tab=settings]');fa.click('#sOut');fa.wait_for_timeout(800)
      ok(not home(fa) and not fa.evaluate("TMC.L.get('tok')"),'B8: log out drops the Admin token')
-     name(fa,'Staff One');pin(fa,'5678');synced(fa);fa.click('nav [data-tab=work]');fa.wait_for_timeout(300)
+     name(fa,'Staff One');pin(fa,'5678');synced(fa);fa.click('nav [data-tab=home]');fa.click('#view .tile[data-tab=work]');fa.wait_for_timeout(300)
      ok(home(fa) and not isadm(fa) and not fa.evaluate("TMC.canFix()") and fa.locator('.fixB').count()==0,'B8: staff on the same phone → no ✏️')
      xa.close()
     br.close()

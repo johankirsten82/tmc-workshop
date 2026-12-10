@@ -49,10 +49,10 @@ def pin(pg,p):
 def synced(pg,ms=900):
     pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(ms)
 def open_job(pg,jid):
-    if pg.locator('nav [data-tab=work].on, nav [data-tab=work][aria-current]').count()==0:pg.click('nav [data-tab=work]');pg.wait_for_timeout(150)
+    if pg.locator('#wjList,#wjNew').count()==0:pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(150)
     pg.evaluate("id=>{const w=TMC.ws();w.screen='job';w.jobId=id;TMC.render()}",jid);pg.wait_for_timeout(250)
 def screen(pg,sc):
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(150)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(150)
     pg.evaluate("s=>{const w=TMC.ws();w.screen=s;w.jobId=null;TMC.render()}",sc);pg.wait_for_timeout(250)
 
 def buy_row(pg,row=0):
@@ -117,7 +117,7 @@ try:
         pg.click('nav [data-tab=%s]'%tab);pg.wait_for_timeout(200);v=vchk(pg)
         if not(v and v['txt']=='v1.8.0' and v['fs']=='10px' and v['col']=='rgb(51, 51, 51)' and v['ws']=='nowrap' and v['lines']==1 and v['h']<16 and v['below'] and v['vis']):bad.append((tab,v))
     for sc in ('list','assets'):
-        pg.click('nav [data-tab=work]');screen(pg,sc);v=vchk(pg)
+        pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');screen(pg,sc);v=vchk(pg)
         if not(v and v['txt']=='v1.8.0' and v['fs']=='10px' and v['lines']==1):bad.append((sc,v))
     ok(not bad,'version label "v1.8.0" under the app name on every screen: 10px, #333333, one line at 360px %s'%bad)
     pg.click('nav [data-tab=home]');pg.wait_for_timeout(150);ok(vchk(pg)['left'],'English: label starts on the left under the name')
@@ -148,7 +148,7 @@ try:
     g.wait_for_selector('header',timeout=8000);synced(g,1200)
     ok(g.evaluate("TMC.me()&&!TMC.me().admin") and g.evaluate("TMC.all('j').length")>=5,'worker Pieter signed in and synced the jobs')
     # --- a. worker sees ONE button ---
-    g.click('nav [data-tab=work]');g.wait_for_timeout(200);open_job(g,'j1794300000002')
+    g.click('nav [data-tab=home]');g.click('#view .tile[data-tab=work]');g.wait_for_timeout(200);open_job(g,'j1794300000002')
     ok(g.locator('#wjFinishW').count()==1 and g.locator('#wjInUse').count()==0 and g.locator('#wjMarkReady').count()==0 and 'Job finished: send to Assets' in g.inner_text('#wjFinishW'),'worker on a Build job sees ONE button "Job finished: send to Assets" %s'%(g.inner_text('#wjReadyJob') if g.locator('#wjReadyJob').count() else ''))
     open_job(pg,'j1794300000002')
     ok(pg.locator('#wjInUse').count()==1 and pg.locator('#wjFinishW').count()==0,'Admin keeps its own buttons (Already built), no worker button')

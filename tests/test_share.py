@@ -85,7 +85,9 @@ def login(pg):
     pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(900)
 
 def go_settings(pg):
-    pg.click('nav [data-tab=settings]');pg.wait_for_selector('#hShare');pg.wait_for_timeout(200)
+    pg.click('nav [data-tab=settings]');pg.wait_for_selector('#hOpenSync');pg.wait_for_timeout(200)
+def go_share(pg):
+    pg.click('nav [data-tab=share]');pg.wait_for_selector('#shareQrCv');pg.wait_for_timeout(300)
 
 try:
   with sync_playwright() as pw:
@@ -95,11 +97,11 @@ try:
     pg.on('request',lambda r:reqs.append(r.url))
     login(pg)
     go_settings(pg)
-    ok(pg.locator('#hShare').count()==1 and pg.locator('#hOpenSync').count()==1 and pg.locator('#hWa').count()==0 and pg.locator('#hQr').count()==0 and pg.locator('#hSync').count()==0 and pg.locator('#sUrl').count()==0,
-       'Settings has one Share app button and one Sync button (sync fields are not on Settings)')
-    sizes=pg.evaluate("""()=>{const a=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),cs=getComputedStyle(e);return {h:r.height,w:r.width}};return {share:a('hShare'),sync:a('hOpenSync')}}""")
+    ok(pg.locator('#hShare').count()==0 and pg.locator('#hOpenSync').count()==1 and pg.locator('#hWa').count()==0 and pg.locator('#hQr').count()==0 and pg.locator('#hSync').count()==0 and pg.locator('#sUrl').count()==0,
+       'Settings has no Share app button (Share app is its own bottom tab) and one Sync button (sync fields are not on Settings)')
+    sizes=pg.evaluate("""()=>{const a=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),cs=getComputedStyle(e);return {h:r.height,w:r.width}};return {share:a('hCan'),sync:a('hOpenSync')}}""")
     ok(sizes['share']['h']>=56 and sizes['share']['w']>=300 and sizes['sync']['h']>=56 and sizes['sync']['w']>=300,
-       'Share and Sync buttons are big and wide at 360px %s'%sizes)
+       'What I can do and Sync buttons are big and wide at 360px %s'%sizes)
 
     own=pg.evaluate("TMC.appShareUrl()")
     page_url=pg.evaluate("new URL('./', location.href).href")
@@ -111,7 +113,7 @@ try:
     href=pg.evaluate("()=>{const t=TMC.t('shareMsg')+' '+TMC.appShareUrl();return 'whatsapp://send?text='+encodeURIComponent(t)}")
     ok(own in href or 'whatsapp://send?text=' in href,'WhatsApp href uses the whatsapp:// scheme')
     # one tap opens the Share screen with the QR already showing
-    pg.click('#hShare');pg.wait_for_selector('#shareQrCv');pg.wait_for_timeout(300)
+    go_share(pg)
     ok(pg.locator('#shareQrCv').count()==1 and pg.locator('#hWa').count()==1,'Share screen shows the QR and the WhatsApp button with no extra tap')
     # click WhatsApp with hook so the phone is not navigated away
     pg.evaluate("""()=>{window.__shared=null;navigator.share=opts=>{window.__shared=opts;return Promise.resolve()};TMC._waOpen=(href,text,url)=>{window.__wa={href,text,url};return true}}""")
@@ -129,15 +131,15 @@ try:
 
     # already on the Share screen (QR + WhatsApp)
     v=vb(pg)
-    ok(v and v['sty'] and v['vis'] and v['top']<=1 and v['h']>=56 and v['w']>=v['vw']-2 and v['txt']==pg.evaluate("TMC.t('navBack')"),
-       'Share screen: big full-width grey Back at the TOP %s'%v)
+    ok(pg.locator('#view .navBack').count()==0 and pg.evaluate("document.querySelector('nav.tabs .on').dataset.tab")=='share',
+       'Share app is a bottom-tab screen: no Back, Share app tab lit')
     shown=pg.evaluate("document.getElementById('shareQrUrl')&&document.getElementById('shareQrUrl').innerText")
     ok(shown and own in shown,'Share screen shows the same own URL')
     under=pg.evaluate("""()=>{const qr=document.getElementById('shareQrCv'),url=document.getElementById('shareQrUrl'),wa=document.getElementById('hWa');
       if(!qr||!url||!wa)return null;const a=qr.getBoundingClientRect(),b=url.getBoundingClientRect(),c=wa.getBoundingClientRect();
       return {ok:a.bottom<=b.top+2&&b.bottom<=c.top+8,qh:a.height,ww:c.width,wh:c.height}}""")
     ok(under and under['ok'] and under['qh']>=160 and under['wh']>=56 and under['ww']>=280,
-       'QR is already open under Back; WhatsApp is a big button under the link %s'%under)
+       'QR is already open at the top; WhatsApp is a big button under the link %s'%under)
     # decode the canvas
     raw=canvas_png(pg)
     dec=decode_png(raw)
@@ -148,22 +150,22 @@ try:
     mat=pg.evaluate("TMCQR.matrix(TMC.appShareUrl())")
     ok(isinstance(mat,list) and len(mat)>=21,'in-app QR matrix is a real code (%s modules)'%(len(mat) if isinstance(mat,list) else '?'))
 
-    # Back returns to Settings
-    pg.click('#view .navBack');pg.wait_for_timeout(300)
-    ok(pg.locator('#hShare').count()==1 and pg.locator('#shareQrCv').count()==0 and pg.locator('#hWa').count()==0,
-       'Back on the Share screen returns to Settings')
+    # tapping the Settings tab leaves the Share screen
+    pg.click('nav [data-tab=settings]');pg.wait_for_timeout(300)
+    ok(pg.locator('#hCan').count()==1 and pg.locator('#shareQrCv').count()==0 and pg.locator('#hWa').count()==0,
+       'Tapping Settings leaves the Share screen')
 
     # Offline: no CDN, QR still draws and decodes
     go_settings(pg)
     reqs.clear()
     pg.context.set_offline(True)
-    pg.click('#hShare');pg.wait_for_selector('#shareQrCv');pg.wait_for_timeout(300)
+    go_share(pg)
     ext_req=[u for u in reqs if re.search(r'https?:|cdn\.|jsdelivr|unpkg',u,re.I) and '127.0.0.1' not in u]
     ok(not ext_req,'offline QR does not load an outside script %s'%ext_req[:3])
     raw=canvas_png(pg)
     dec=decode_png(raw) or decode_png(pg.locator('#shareQrCv').screenshot(type='png'))
     ok(dec==own,'offline, the QR still decodes to the own URL (got %r)'%dec)
-    pg.click('#view .navBack');pg.wait_for_timeout(200)
+    pg.click('nav [data-tab=settings]');pg.wait_for_timeout(200)
     pg.context.set_offline(False)
 
     # Sync screen (own button, same content as before, Back returns to Settings)
@@ -184,7 +186,7 @@ try:
     b1=banner(pg)
     ok(b1['shown'] and b1['under'],'Not-connected banner still shows on the Sync screen, under the header %s'%b1)
     pg.click('#view .navBack');pg.wait_for_timeout(300)
-    ok(pg.locator('#hOpenSync').count()==1 and pg.locator('#hShare').count()==1 and pg.locator('#hSync').count()==0 and pg.locator('#sUrl').count()==0,
+    ok(pg.locator('#hOpenSync').count()==1 and pg.locator('#hCan').count()==1 and pg.locator('#hSync').count()==0 and pg.locator('#sUrl').count()==0,
        'Back on the Sync screen returns to Settings')
     b2=banner(pg)
     ok(b2['shown'] and b2['under'],'Not-connected banner still shows on Settings, under the header %s'%b2)
@@ -192,7 +194,7 @@ try:
     go_settings(pg)
 
     # 360px screenshots in every language
-    SET_L={'en':('Share app','Sync'),'fr':("Partager l'app",'Synchro'),'ar':('مشاركة التطبيق','المزامنة'),'af':('Deel app','Sync')}
+    SET_L={'en':('Sync',),'fr':('Synchro',),'ar':('المزامنة',),'af':('Sync',)}
     SHARE_L={'en':('Scan this code with the other phone','Send on WhatsApp'),
              'fr':("Scannez ce code avec l'autre téléphone",'Envoyer sur WhatsApp'),
              'ar':('امسح هذا الرمز بالهاتف الآخر','إرسال عبر واتساب'),
@@ -205,11 +207,11 @@ try:
             pg.select_option('#hLang',lang)
         pg.wait_for_timeout(250)
         # settings may have re-rendered; ensure we are on settings
-        if pg.locator('#hShare').count()==0:
+        if pg.locator('#hOpenSync').count()==0:
             go_settings(pg)
         body=pg.inner_text('#view')
         ok(all(w in body for w in SET_L[lang]) and SHARE_L[lang][1] not in body and pg.locator('#hSync').count()==0,
-           'Settings shows Sync and Share app buttons only in %s'%lang)
+           'Settings shows the Sync button and no Share app button in %s'%lang)
         dir_=pg.evaluate("document.documentElement.dir")
         ok((dir_=='rtl') if lang=='ar' else (dir_!='rtl'),'dir is %s for %s'%(dir_,lang))
         # clean Settings: both buttons in view
@@ -224,15 +226,13 @@ try:
         ok(pg.locator('#sLine').count()==1 and pg.locator('#hSync').count()==1,'Sync content is on its own screen in %s'%lang)
         pg.screenshot(path=os.path.join(SHOTS,'sync-%s.png'%lang),full_page=False)
         pg.click('#view .navBack');pg.wait_for_timeout(200)
-        pg.click('#hShare');pg.wait_for_selector('#shareQrCv');pg.wait_for_timeout(250)
+        go_share(pg)
         sbody=pg.inner_text('#view')
         ok(all(w in sbody for w in SHARE_L[lang]),'Share screen texts in %s'%lang)
-        v=vb(pg)
-        ok(v and v['vis'] and v['txt']==pg.evaluate("TMC.t('navBack')"),'Share Back label is in the phone language (%s)'%lang)
+        ok(pg.locator('#view .navBack').count()==0,'Share app tab screen has no Back (%s)'%lang)
         dec=decode_png(canvas_png(pg)) or decode_png(pg.locator('#shareQrCv').screenshot(type='png'))
         ok(dec==own,'QR in %s still decodes to the own URL'%lang)
         pg.screenshot(path=os.path.join(SHOTS,'share-%s.png'%lang),full_page=False)
-        pg.click('#view .navBack');pg.wait_for_timeout(200)
 
     ok(not errs,'no page errors %s'%errs[:3])
     b.close()

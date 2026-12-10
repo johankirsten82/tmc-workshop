@@ -59,7 +59,7 @@ def synced(pg):
     pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(800)
 def stock(pg):
     pg.evaluate("(()=>{const w=TMC.ws();w.screen='list';w.jobId=null;w.mat=null})()")
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
     pg.click('#wjStock');pg.wait_for_timeout(250)
 def demo_words(txt):
     low=txt.lower()

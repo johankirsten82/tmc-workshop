@@ -42,7 +42,7 @@ def name(pg,n):
 def setpin(pg,p):
     pg.fill('#fPin',p);pg.fill('#fPin2',p);pg.click('#fSet');pg.wait_for_selector('header',timeout=8000)
 def work(pg):
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
 try:
   with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
@@ -70,7 +70,7 @@ try:
     ok(btn2.count()==1 and 'Remove Deputy' in btn2.inner_text(),'button flips to Remove Deputy %s'%(btn2.inner_text() if btn2.count() else ''))
     # add-materials cards
     pg.evaluate("()=>TMC.put('j','j-demo',{id:'j-demo',name:'Demo Table',type:'build',by:'Johan Kirsten',at:new Date().toISOString()})")
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(200)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(200)
     pg.evaluate("()=>{const w=TMC.ws();w.screen='mat';w.jobId='j-demo';w.mat='steel';w.matRows=[{type:'',qty:'',used:'',h:'',w:'',l:''}];TMC.render()}")
     pg.wait_for_timeout(300)
     if pg.locator('.wjBuy').count()==0:
@@ -98,7 +98,7 @@ try:
     ok(pg.locator('#navAsk').count()==0,'leaving a half-done form does not ask Leave without saving')
     d=pg.evaluate("()=>TMC.formDraftGet('work')")
     ok(d and d.get('fields',{}).get('wjName')=='Half done chair' or (d and (d.get('ws') or {}).get('screen')=='jobform'),'draft stored for the half-done job form %s'%d)
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(400)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(400)
     # WS.screen should still be jobform (tab switch keeps it) or restore
     if pg.locator('#wjName').count()==0:
         pg.evaluate("()=>{const d=TMC.formDraftGet('work');if(d&&d.ws){Object.assign(TMC.ws(),d.ws);TMC.ws()._draftFields=d.fields;TMC.render()}}")

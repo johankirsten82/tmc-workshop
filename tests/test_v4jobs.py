@@ -47,7 +47,7 @@ def pin(pg,p):
 def synced(pg):
     pg.evaluate("TMC.syncNow()");pg.wait_for_timeout(800)
 def work(pg):
-    pg.click('nav [data-tab=work]');pg.wait_for_timeout(250)
+    pg.click('nav [data-tab=home]');pg.click('#view .tile[data-tab=work]');pg.wait_for_timeout(250)
 def back(pg):
     if pg.locator('#navAsk').count():
         pg.click('#navYes');pg.wait_for_timeout(250);return
