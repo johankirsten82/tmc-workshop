@@ -25,7 +25,7 @@
   "NAME": "TMC Workshop",
   "SHORT": "TMC Workshop",
   "VER": 6,
-  "VERSION": "1.9.0",
+  "VERSION": "1.9.1",
  "BASE_VERSION": "1.0.0",
   "COLOR": "#b45309",
   "COLOR_DARK": "#7c2d12",
@@ -1392,7 +1392,7 @@ function settingsHTML(u){
   return `<div class="box"><h3>🌐 ${esc(t("lang"))}</h3>${langBtns()}</div>
   <div class="box" id="syncBox"><button type="button" class="sec" id="hCan" data-tab="can">✅ ${esc(t("can"))}</button><button type="button" id="hOpenSync">🔄 ${esc(t("sync"))}</button></div>
   <div class="box"><h3>ℹ️ ${esc(t("ver"))} ${esc(verLabel())}</h3><button type="button" class="sec" id="uChk">${esc(t("updChk"))}</button><p class="hint" id="uMsg"></p></div>
-  <div class="box"><button type="button" class="sec loBand" id="sOut">${esc(t("logout"))}</button><button type="button" class="sec" id="sWipe">${esc(t("wipe"))}</button></div>`;
+  <div class="box"><button type="button" class="sec" id="sWipe">${esc(t("wipe"))}</button></div>`;
 }
 function bindMain(u){
   {const hl=$("hLang");if(hl)hl.onchange=()=>{lang=hl.value;L.set("lang",lang);render()}}

@@ -302,9 +302,9 @@ try:
      a.reload();a.wait_for_selector('header');a.wait_for_timeout(2500)
      ok(a.evaluate("TMC.pending()")>=1 and 'offline note' in json.dumps(a.evaluate("TMC.all('x')")),'change survives an offline reload')
      STY="(id=>{const e=document.getElementById(id),s=getComputedStyle(e);return [s.backgroundColor,s.color,s.borderRadius,s.fontSize,s.fontWeight,s.fontFamily,s.minHeight,s.borderTopColor,s.borderTopWidth,e.offsetHeight].join('|')})"
-     a.click('nav [data-tab=home]');a.wait_for_selector('#hOut');hs=a.evaluate(STY+"('hOut')");a.click('nav [data-tab=settings]');a.wait_for_selector('#sOut');ss=a.evaluate(STY+"('sOut')")
-     ok(hs==ss and not a.evaluate("document.getElementById('sOut').classList.contains('red')"),'Settings Log out looks exactly like the Home Log out button (not red) '+('' if hs==ss else hs+' vs '+ss))
-     DLG['mode']='dismiss';DLG['msgs'].clear();a.click('nav [data-tab=settings]');a.click('#sOut');a.wait_for_timeout(800)
+     a.click('nav [data-tab=home]');a.wait_for_selector('#hOut');a.click('nav [data-tab=settings]');a.wait_for_selector('#sWipe');ss=a.evaluate("document.querySelectorAll('#view #sOut').length")
+     ok(ss==0,'Settings has no Log out button (Log out only on Home)')
+     DLG['mode']='dismiss';DLG['msgs'].clear();a.click('nav [data-tab=home]');a.click('#hOut');a.wait_for_timeout(800)
      ok(any('⚠️' in m for m in DLG['msgs']) and home(a),'logout warns about unsynced changes; cancel keeps Admin signed in')
      DLG['mode']='accept';t0=time.time();xA.set_offline(False);a.evaluate("dispatchEvent(new Event('online'))")
      a.wait_for_function("TMC.pending()===0",timeout=15000);ok(True,'back online → sent automatically in %.1fs'%(time.time()-t0))
@@ -352,7 +352,7 @@ try:
      regs=b.evaluate("navigator.serviceWorker.getRegistrations().then(r=>r.map(x=>x.scope))");ok(len(regs)==2 and all(('/appa/' in s) or ('/appb/' in s) for s in regs),'separate service workers per folder')
      ok(json.loads(open(os.path.join(TMP,'appa','manifest.json')).read())['id']!=json.loads(open(os.path.join(TMP,'appb','manifest.json')).read())['id'],'different manifest ids')
      # logout in A leaves B signed in
-     a.reload();a.wait_for_selector('header');a.click('nav [data-tab=settings]');a.click('#sOut');a.wait_for_timeout(800)
+     a.reload();a.wait_for_selector('header');a.click('nav [data-tab=home]');a.click('#hOut');a.wait_for_timeout(800)
      ok(not home(a),'A logged out');b.reload();b.wait_for_selector('header');ok(home(b),'B still signed in after A logout')
      name(a,'ja kirsten');pin(a,pin_of(0));ok(home(a),'A back in')
      na=a.evaluate("Object.keys(localStorage).filter(k=>k.indexOf('testa_')===0).length")
@@ -1023,7 +1023,7 @@ try:
      ok(any(r['id']=='fb6' for r in fa.evaluate("TMC.all('x')")),'B6: code-only phone still syncs by team code')
      fa.unroute('**/exec')  # a failed Admin login is not retried until reload / re-sign-in (no login storm)
      # B8: log out, staff signs in on the same phone
-     fa.click('nav [data-tab=settings]');fa.click('#sOut');fa.wait_for_timeout(800)
+     fa.click('nav [data-tab=home]');fa.click('#hOut');fa.wait_for_timeout(800)
      ok(not home(fa) and not fa.evaluate("TMC.L.get('tok')"),'B8: log out drops the Admin token')
      name(fa,'Staff One');pin(fa,'5678');synced(fa);fa.click('nav [data-tab=home]');fa.click('#view .tile[data-tab=work]');fa.wait_for_timeout(300)
      ok(home(fa) and not isadm(fa) and not fa.evaluate("TMC.canFix()") and fa.locator('.fixB').count()==0,'B8: staff on the same phone → no ✏️')
