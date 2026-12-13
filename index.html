@@ -25,7 +25,7 @@
   "NAME": "TMC Workshop",
   "SHORT": "TMC Workshop",
   "VER": 6,
-  "VERSION": "1.10.0",
+  "VERSION": "1.11.0",
  "BASE_VERSION": "1.0.0",
   "COLOR": "#b45309",
   "COLOR_DARK": "#7c2d12",
@@ -328,6 +328,12 @@ let R=L.j("recs",{}),dirty=L.j("dirty",{});
 let dev=L.get("dev");if(!dev){dev="d"+Math.random().toString(36).slice(2,10);L.set("dev",dev)}
 const saveR=()=>{L.sj("recs",R);L.sj("dirty",dirty)};
 const all=kind=>Object.keys(R).map(k=>R[k]).filter(r=>r.kind===kind&&!r.del).map(r=>r.data);
+/* TMC STAFF LINK (13 Dec 2026): people from TMC Staff reach this phone as read-only "sf" records from this app's OWN server (kept in this app's own store, so they work offline).
+   Pick lists offer them A to Z; anything can still be typed; nothing is ever written back to Staff; old records keep the names they were saved with. People marked Left are not offered. */
+function staffPeople(){return all("sf").filter(p=>p&&p.name&&p.status!=="left").sort((a,b)=>String(a.name).localeCompare(String(b.name)))}
+function staffNames(extra){const S={};(extra||[]).forEach(n=>{n=String(n==null?"":n).trim();if(n)S[n.toLowerCase().replace(/\s+/g," ")]=n});staffPeople().forEach(p=>{const k=String(p.name).toLowerCase().replace(/\s+/g," ");if(!S[k])S[k]=p.name});return Object.values(S).sort((a,b)=>a.localeCompare(b))}
+function staffDL(id){return `<datalist id="${id}">${staffNames().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`}
+window.TMC=Object.assign(window.TMC||{},{staffPeople:staffPeople,staffNames:staffNames});
 /* ADMIN FIX RULE: staff may only ADD. Changing/deleting an existing record (not "u") is Admin-only; the server enforces it too. */
 /* PERMISSIONS: the Admin ticks what each person may do (CONFIG.PERMS). Admin = everything. The server checks too. */
 function permsOf(u){return u&&Array.isArray(u.perms)?u.perms:(C.PERM_DEFAULT||[])}
@@ -372,7 +378,7 @@ function permLab(p){return p[lang]||p.en}
 /* VER 6 ADMIN FIX RULE (phone): role + token decide, never the team code alone. Admin with a token = fix, even if a team code is saved.
    A team-code phone with no token counts as staff (the server refuses its fixes). See tests/admin_fix_test_spec.md. */
 function canFix(){const m=me();if(!(m&&m.admin))return false;return !!(sTok()||!sCode())}
-function put(kind,id,data){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind==="u"&&!depUOk(k,data)){toast(t("depNo"));return false}if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()&&!depApOk(kind,R[k].data,data)){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
+function put(kind,id,data){if(kind==="sf")return false;/* Staff people are read-only */if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u"&&R[k]&&!R[k].del&&isMain(R[k].data)&&!mainKept(data)){toast(t("dscMain"));return false}if(kind==="u"&&!depUOk(k,data)){toast(t("depNo"));return false}if(kind!=="u"&&R[k]&&!R[k].del&&!canFix()&&!depApOk(kind,R[k].data,data)){alert(t("fixOnly"));return false}if(kind!=="u"&&!R[k]&&!canKind(kind,"add")){alert(t("noAccess"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:0,data:data};dirty[k]=1;saveR();syncSoon();return true}
 function remove(kind,id){if(updLock){toast(t("updGo"));return false}const k=kind+":"+id;if(kind==="u")return false;if(kind!=="u"&&!canFix()){alert(t("fixOnly"));return false}const u=Math.max(Date.now(),R[k]?R[k].u+1:0);R[k]={kind:kind,id:String(id),u:u,del:1,data:null};dirty[k]=1;saveR();syncSoon();return true}
 /* fix(): Admin changes one field; old value, Admin name and time are kept in data._fix (audit column) and the server "Fix log" tab. */
 function fix(kind,id,field,val){if(!canFix())return false;const k=kind+":"+id,r=R[k];if(!r||r.del)return false;const d=Object.assign({},r.data),old=d[field];if(String(old)===String(val))return true;
@@ -1033,7 +1039,7 @@ function wReadyHTML(u){
   ${j?`<p><b>${esc(t("wjFaJob"))}:</b> ${esc(j.name)}</p>`:""}
   <label for="wjRdName">${esc(t("wjRdItem"))}</label><input id="wjRdName" type="text" autocomplete="off" spellcheck="true" autocapitalize="sentences" value="${esc(it)}">
   <label for="wjRdQty">${esc(t("wjUnits"))}</label><input id="wjRdQty" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="${esc(wFmt(q||1))}">
-  <label for="wjRdPerson">${esc(t("wjPerson"))}</label><input id="wjRdPerson" type="text" autocomplete="off" spellcheck="true" autocapitalize="words" placeholder="${esc(t("wjPersonH"))}" value="${esc(pe)}">
+  <label for="wjRdPerson">${esc(t("wjPerson"))}</label><input id="wjRdPerson" list="wjRdPersonL" type="text" autocomplete="off" spellcheck="true" autocapitalize="words" placeholder="${esc(t("wjPersonH"))}" value="${esc(pe)}">${staffDL("wjRdPersonL")}
   ${wLocHTML()}
   <p class="err" id="wjErr"${WS.err?' style="display:block"':""}>${esc(WS.err||"")}</p>
   <button type="button" id="wjSaveReady">${esc(t("wjSaveReady"))}</button></div>`}
