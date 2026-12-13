@@ -334,7 +334,7 @@ try:
      ad=g.evaluate("""()=>{const s=(document.getElementById('hDate')||{}).textContent||'';const sample=new Date(2026,10,10).toLocaleDateString('ar-TD-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const arab=/[\u0660-\u0669\u06F0-\u06F9]/;return {s,sample,hasYear:/\\b2026\\b/.test(s+' '+sample),hasLatn:/[0-9]/.test(s+sample),arab:arab.test(s)||arab.test(sample)}}""")
      ok(ad['hasYear'] and ad['hasLatn'] and not ad['arab'],'Arabic dates use Latin digits (e.g. 10 / 2026), not Arabic-Indic %s'%ad)
      shot(g,'home-ar')
-     g.click('nav [data-tab=settings]');g.select_option('#langSel','fr');ok('Réglages' in g.inner_text('nav'),'switch to French in Settings');shot(g,'settings-fr');nopw(g,'settings')
+     g.click('nav [data-tab=settings]');g.click('.langBig[data-lang=fr]');ok('Réglages' in g.inner_text('nav'),'switch to French in Settings');shot(g,'settings-fr');nopw(g,'settings')
      if g.locator('#hOpenSync').count():g.click('#hOpenSync');g.wait_for_timeout(300)
      ok(g.evaluate("document.getElementById('sCode')&&document.getElementById('sCode').classList.contains('msk')&&!document.getElementById('sCode').classList.contains('shw')"),'sync values hidden on the Sync screen')
      x.close()
